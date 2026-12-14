@@ -1,580 +1,469 @@
-% !Mode:: "TeX:UTF-8"
-%%  Recommended compilation methods for this template:
-%%     1. PDFLaTeX [Recommended]
-%%     2. XeLaTeX [Recommended for Chinese content]
-%%  Notes:
-%%   1. The default encoding is UTF-8. For Windows users, please use an editor that supports UTF-8 encoding.
-%%   2. If you encounter any issues with the template, please contact us promptly: Email: latexstudio@qq.com
-%%   3. You can ask questions at: https://ask.latexstudio.net
-%%   4. Please install the latest version of TeXLive from:
-%%      http://mirrors.ctan.org/systems/texlive/Images/texlive.iso
-
-\documentclass{apmcmthesis}
-\usepackage{amsmath,amssymb,booktabs,array,graphicx,float}
-\usepackage[version=4]{mhchem}
-\usepackage{siunitx}
-\sisetup{separate-uncertainty=true}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
-\usepackage{url}
-
-\lstset{mathescape=true}
-
-\usepackage[utf8]{inputenc} % 处理 UTF-8 编码
-% apmcmthesis.cls configures geometry when the class loads.
-
-% --- TiKZ 绘图核心包与库 ---
-\usepackage{tikz}
-\graphicspath{{figures/}}
-% 加载 TiKZ 库：
-% - shapes: 用于更多节点形状 (如 trapezium)
-% - arrows.meta: 用于更漂亮的箭头 (Stealth)
-% - positioning: 用于相对定位 (above=of...)
-% - backgrounds: 用于绘制背景层
-% - calc: 用于坐标计算 (transform canvas 需要)
-% - fit: 用于根据节点自动调整背景框大小
-% - shadows.blur: 用于阴影效果
-\usetikzlibrary{shapes,arrows.meta,positioning,backgrounds,calc,fit,shadows}
-
-% --- TiKZ 样式定义 (对应您代码中的样式名) ---
-\tikzset{
-	base/.style = {draw, align=center, minimum height=3em, font=\small},
-	entity/.style = {base, rounded corners, fill=blue!10, drop shadow, thin},
-	io/.style = {base, trapezium, trapezium left angle=70, trapezium right angle=110, fill=green!10, thin},
-	process/.style = {rectangle, fill=orange!10, font=\footnotesize, inner sep=2pt, thin, draw=orange!50!black},
-	arrow/.style = {->, >=Stealth, thick, color=black!80}
-}
-
-%%%%%%%%%%%% Fill in relevant information %%%%%%%%%%%%%%%%%%%%%%%%%%B
-\tihao{B}                            % Problem choice
-\baominghao{Jingru Li, Xueling Gao, Liuyang Xu}           % Registration number
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{16324B}
+\definecolor{sea}{HTML}{007765}
+\definecolor{rust}{HTML}{A33C28}
+\definecolor{wash}{HTML}{EAF5F2}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{ink}CAMPUS DRAINAGE}
+\fancyhead[R]{\small\sffamily\color{sea}Flood mitigation for a sunken plaza}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}MATHEMATICAL MODELING \quad / \quad DESIGN STUDY}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.09}
+\newcommand{\heading}[2]{{\sffamily\bfseries\color{sea}\small #1\par}
+{\sffamily\bfseries\color{ink}\LARGE #2\par}\medskip}
+\newcommand{\sub}[1]{\par\medskip{\sffamily\large\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\note}[1]{{\small\color{ink}#1\par}}
+\newcommand{\panel}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\par\endgroup}
+\newcommand{\plot}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par\nopagebreak}
+\newcommand{\captionline}[2]{\note{\textcolor{sea}{\sffamily\bfseries Figure #1.}\enspace #2}}
+\newcommand{\good}{\textcolor{sea}{Pass}}
+\newcommand{\bad}{\textcolor{rust}{Fail}}
+\makeatletter
+\let\tableinput\@@input
+\makeatother
+\newcommand{\stress}[1]{\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule Condition & Storm & Maximum (m) & At 120 min (m) & Both limits\\\midrule
+\tableinput{tables/#1.tex}\bottomrule
+\end{tabular*}\end{center}}
 \begin{document}
-	
-	\pagestyle{frontmatterstyle}
-	
-\begin{abstract}
-	Urban wetlands provide essential ecosystem services yet are increasingly compromised by eutrophication, climatic instability, and habitat fragmentation. To quantify the resilience of these fragile ecosystems under stochastic environmental stress, this study develops a comprehensive Bio-Hydro-Chemical model. By integrating nutrient mass balance equations, the Droop two-step growth mechanism, and an extended Lotka-Volterra competition framework, we simulate the complex temporal dynamics of three functional plant groups: Emergent, Floating, and Submerged macrophytes. 
-	
-	Numerical simulations elucidate a non-linear relationship between functional diversity and ecosystem recovery, identifying critical biodiversity thresholds necessary to buffer against nutrient pulses. Furthermore, the modeling of stochastic disturbances reveals the indispensability of an ecological refuge mechanism; maintaining a minimum biomass threshold, analogous to seed banks, is proven critical for post-disaster recovery and for preventing irreversible state shifts. Under scenarios of extreme climatic variability, the system exhibits a ``ratchet effect'' where high-frequency rainfall pulses accelerate eutrophication, while habitat fragmentation is shown to significantly amplify the variance of water quality indices, thereby undermining systemic stability. Based on these insights, we propose an optimized ecological zoning strategy—comprising 40\% Emergent vegetation, 30\% Mixed zones, and 30\% Open Water—to maximize the long-term resilience of urban wetlands.
-	
-	\keywords{Urban Wetland \quad Ecological Resilience \quad Droop Model \quad Stochastic Simulation \quad Lotka-Volterra}
-\end{abstract}
-	
-	\newpage
-	% Table of Contents
-	\tableofcontents
-	
-	\newpage
-	\pagestyle{mainmatterstyle}
-	\setcounter{page}{1}
-\section{Introduction}
-
-\subsection{Background and Motivation}
-Wetlands represent some of the most biologically diverse and ecologically valuable systems on Earth, acting as critical buffers against environmental volatility. However, in the context of rapid urbanization, these ecosystems face compounding pressures, including eutrophication from nutrient runoff and habitat fragmentation. A central concern in urban ecology is the concept of ecological resilience, which is the capacity of a system to absorb disturbances while retaining its essential structure and function \cite{Ives2007}. According to the theory of alternative stable states \cite{Scheffer2001}, wetlands can undergo catastrophic shifts from clear, diverse states to turbid, degraded states when critical thresholds are crossed. Understanding the mechanisms behind these shifts—often triggered by small forces \cite{VanNes2004}—is essential for predicting how urban wetlands will respond to future climate uncertainty.
-
-\subsection{Problem Restatement}
-The objective of this study is to quantify the dynamic relationship between urban wetland resilience, plant species diversity, and functional composition. We aim to construct a mathematical model that predicts community evolution under irregular climate cycles and persistent human stressors. Specifically, this paper addresses the minimum species number required to maintain ecological function, the role of functional group composition in stress resistance, and the impact of extreme climatic events and spatial constraints on long-term sustainability.
-
-\subsection{Literature Review}
-Our work builds upon foundational ecological modeling theories. Previous research has emphasized that functional diversity is a stronger predictor of ecosystem processes than species richness alone \cite{Srivastava2005}. Tilman et al. (1997) \cite{Tilman1997} provided seminal work on the relationship between functional diversity and ecosystem processes, demonstrating that functional traits drive productivity and nutrient cycling. Furthermore, we incorporate hydrological response frameworks that simulate how fluctuating water levels drive competition among wetland plant communities, allowing us to model the complex interactions between vegetation and dynamic water depths.
-
-% ----------------------------------------------------------------------
-% SECTION 2: ASSUMPTIONS AND NOTATIONS
-% ----------------------------------------------------------------------
-\newpage
-\section{Assumptions and Notations}
-
-\subsection{General Assumptions}
-To render the complex biological system mathematically tractable while retaining biological realism, we adopt several key simplifications:
-\begin{enumerate}
-	\item The wetland is idealized as a Continuously Stirred Tank Reactor (CSTR), implying that dissolved nutrients are instantaneously mixed and uniformly distributed throughout the water column.
-	\item The plant community is categorized into three distinct functional groups based on their physical structure and resource utilization: Emergent ($A_1$), Floating-leaved ($A_2$), and Submerged ($A_3$) plants.
-	\item Environmental stochasticity, such as rainfall patterns and pollution pulses, is treated as an external driving force affecting nutrient loads and carrying capacities, rather than intrinsic system variables.
-	\item Nutrients released from dead biomass are assumed to be mineralized immediately or released from the sediment at a constant net rate, simplifying the sediment-water interface dynamics.
-\end{enumerate}
-
-\subsection{Notations}
-The key mathematical symbols and variables used throughout this model are defined in 
-\begin{table}[h]
-	\centering
-	\caption{Nomenclature and Parameter Definitions}
-	\label{tab:notation}
-	\renewcommand{\arraystretch}{1.2} % 增加行高，使表格更美观
-	\begin{tabular}{cll}
-		\hline
-		\textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
-		\hline
-		\multicolumn{3}{l}{\textit{State Variables}} \\
-		$C_j(t)$ & Concentration of nutrient $j$ (Nitrogen or Phosphorus) in water & $\text{mg L}^{-1}$ \\
-		$A_i(t)$ & Biomass density of plant functional group $i$ ($i \in \{E, F, S\}$) & $\text{g DW m}^{-2}$ \\
-		$q_i(t)$ & Internal nutrient quota of plant group $i$ & $\text{mg N/P g}^{-1}$ \\
-		$V(t)$ & Total water volume of the wetland & $\text{m}^3$ \\
-		\hline
-		\multicolumn{3}{l}{\textit{Parameters}} \\
-		$\mu_{\max, i}$ & Maximum specific growth rate of plant $i$ & $\text{d}^{-1}$ \\
-		$V_{\max, i}$ & Maximum specific nutrient uptake rate of plant $i$ & $\text{g g}^{-1} \text{d}^{-1}$ \\
-		$m_i$ & Natural mortality rate of plant $i$ & $\text{d}^{-1}$ \\
-		$K_{j,i}$ & Half-saturation constant for nutrient uptake (Monod constant) & $\text{mg L}^{-1}$ \\
-		$q_{\min, i}$ & Minimum internal subsistence quota (Droop constant) & $\text{mg g}^{-1}$ \\
-		$q_{\max, i}$ & Maximum internal storage capacity & $\text{mg g}^{-1}$ \\
-		$K_i$ & Maximum carrying capacity for plant group $i$ & $\text{g m}^{-2}$ \\
-		$\alpha_{ij}$ & Competition coefficient: effect of species $j$ on species $i$ & Dimensionless \\
-		$k_{dec}$ & Decomposition rate constant of dead biomass & $\text{d}^{-1}$ \\
-		$k_{trans}$ & Rate constant for nutrient transformation (e.g., denitrification) & $\text{d}^{-1}$ \\
-		$k_w$ & Light attenuation coefficient of water & $\text{m}^{-1}$ \\
-		$k_p$ & Specific light attenuation coefficient of plant biomass & $\text{m}^2 \text{g}^{-1}$ \\
-		\hline
-		\multicolumn{3}{l}{\textit{External Drivers and Functions}} \\
-		$H(t)$ & Water level fluctuation function & $\text{m}$ \\
-		$L(t)$ & External nutrient loading rate (including runoff and pulses) & $\text{g d}^{-1}$ \\
-		$Q_{in/out}(t)$ & Hydraulic inflow/outflow rate & $\text{m}^3 \text{d}^{-1}$ \\
-		$I_z(H)$ & Underwater light intensity at depth $H$ & $\mu\text{mol m}^{-2} \text{s}^{-1}$ \\
-		$f(T)$ & Temperature limitation function & Dimensionless \\
-		\hline
-	\end{tabular}
-\end{table}
-
-% ----------------------------------------------------------------------
-% SECTION 3: THE COUPLED DYNAMIC MODEL
-% ----------------------------------------------------------------------
-\newpage
-\section{Model Formulation: The Bio-Hydro-Chemical System}
-
-\begin{figure}[htbp]
-	\centering
-	% 使用 resizebox 确保图片宽度不超过文本宽度
-	\resizebox{\textwidth}{!}{%
-		\begin{tikzpicture}[node distance=2cm, auto, >=Stealth]
-			% --- 1. 定义节点 ---
-			% 外部输入
-			\node [io] (climate) {Stochastic Climate\\(Rainfall, Temp, Light)};
-			\node [io, below=of climate] (pollution) {Human Stressors\\(Pollution Pulses)};
-			
-			% 水文模块
-			\node [entity, right=3cm of climate] (hydro) {Hydrological Module\\(CSTR, Flow Rate $Q$)};
-			
-			% 化学模块
-			\node [entity, below=of hydro] (nutrient) {Nutrient Pool $C_j(t)$\\(N, P Concentration)};
-			
-			% 生物模块 (核心)
-			% 注意：这里使用了 text width 来支持列表环境
-			\node [entity, right=4cm of nutrient, text width=4.5cm] (plants) {\textbf{Plant Community}\\
-				\vspace{-0.5em} % 调整列表上方的间距
-				\begin{itemize} \setlength\itemsep{0em} % 调整列表项间距
-					\item Emergent ($A_1, q_1$)
-					\item Floating ($A_2, q_2$)
-					\item Submerged ($A_3, q_3$)
-				\end{itemize}
-				\vspace{-0.5em}
-				(Droop Model \& Competition)};
-			
-			% 外部干扰
-			\node [io, above=of plants] (disturbance) {Biomass Disturbance $D_i(t)$\\(Harvesting, Crashes)};
-			
-			% 系统输出
-			\node [io, right=3cm of plants] (output) {Ecosystem Function\\(Resilience, Quality)};
-			
-			% --- 2. 绘制连接线 ---
-			% 输入 -> 水文/化学
-			\draw [arrow] (climate) -- node [process, above] {Drive Flow} (hydro);
-			% 使用 -| 绘制直角折线
-			\draw [arrow] (climate) -| node [process, near end, above, rotate=90, yshift=0.5em] {Limit Growth} (plants);
-			\draw [arrow] (pollution) -- node [process] {Load Input $L(t)$} (nutrient);
-			
-			% 水文 -> 化学
-			\draw [arrow] (hydro) -- node [process, left] {Washout $Q_{out}C$} (nutrient);
-			
-			% 化学 <-> 生物 (耦合核心)
-			% 使用 transform canvas 稍微错开两条线，避免重叠
-			\draw [arrow, transform canvas={yshift=0.8em}] (nutrient) -- node [process, above] {Uptake $\rho_i(C, q_i)$} (plants);
-			\draw [arrow, transform canvas={yshift=-0.8em}] (plants) -- node [process, below] {Decomposition} (nutrient);
-			
-			% 干扰 -> 生物
-			\draw [arrow] (disturbance) -- node [process, right] {Mortality} (plants);
-			
-			% 生物 -> 输出
-			\draw [arrow] (plants) -- (output);
-			
-			% --- 3. 绘制背景框 (可选) ---
-			% 在 background 图层绘制，确保在最底层
-			\begin{pgfonlayer}{background}
-				% 使用 fit 库自动计算包含指定节点的最小矩形
-				\node [fit=(hydro) (nutrient) (plants), fill=gray!5, rounded corners, draw=gray!50, dashed, thick, inner sep=1em, label={[gray!70, font=\bfseries]above:Urban Wetland System Boundary}] {};
-			\end{pgfonlayer}
-			
-		\end{tikzpicture}
-	} % end of resizebox
-	\caption{\textbf{Conceptual diagram of the coupled Bio-Hydro-Chemical model.} Arrows indicate material or information flow. The gray dashed box represents the system boundary (CSTR). External stochastic drivers (left) force the internal dynamics between nutrients and competing plant functional groups, ultimately determining ecosystem resilience (right). Note the feedback loop between plants and nutrients (Uptake/Decomposition), which is central to the model's dynamics.}
-	\label{fig:model_concept_tikz}
-\end{figure}
-
-Our model couples nutrient cycling with plant physiology and community competition. We proceed in three logical steps: establishing the mass balance for the water column, modeling individual plant growth using the Droop equation, and finally defining the competitive interactions between populations.
-
-\subsection{Nutrient Dynamics: The Mass Balance Sub-model}
-We begin by defining the conservation of mass for dissolved nutrients (specifically Nitrogen and Phosphorus) within the wetland. Based on the fundamental principle of ecological modeling \cite{Jorgensen2011}, the dynamic change of a nutrient $j$ in the water column follows the law of mass conservation:
-
-$$
-\text{Accumulation} = \text{Input} - \text{Output} \pm \text{Reaction}
-$$
-
-For a water body with volume $V$, the rate of change of nutrient concentration $C_j$ is governed by external loading, hydraulic washout, and biogeochemical transformations. The general description is:
-
-$$
-\frac{d C_j}{d t} = \frac{1}{V} \left( L_{\text{load}}(t) - L_{\text{out}}(t) + \sum R_{\text{biogeochem}} \right)
-$$
-
-Expanding this into a specific differential equation that accounts for biological feedbacks, we obtain the Nutrient Dynamics Equation:
-
-$$
-\frac{d C_j}{d t} = \frac{1}{V} \left[ \underbrace{L(t)}_{\text{External Input}} - \underbrace{Q_{\text{out}}(t) C_{j}}_{\text{Hydraulic Outflow}} - \underbrace{\sum_{i=1}^{n} (\rho_i A_i)}_{\text{Total Plant Uptake}} + \underbrace{k_{\text{dec}} \sum_{i=1}^{n} (m_i A_i)}_{\text{Decomposition Release}} - \underbrace{k_{\text{trans}} C_j V}_{\text{Transformation/Denitrification}} \right]
-$$
-
-Here, $L(t)$ represents the external mass load, which we split into base flow and rain-driven pulses to simulate urban runoff dynamics. The term regarding plant uptake represents the removal of nutrients by the vegetation, which is a critical ecosystem service. Conversely, the decomposition term closes the nutrient loop by modeling the remineralization of dead plant biomass back into the water column.
-
-\subsection{Plant Physiology: The Two-Step Droop Model}
-Standard logistic growth models often assume that growth rate depends directly on external nutrient concentration. However, wetland plants exhibit ``luxury consumption," storing nutrients internally before using them for growth. To capture this physiological lag, which is crucial for resilience analysis, we decouple uptake from growth using the Droop Two-Step Model.
-
-\subsubsection{Step 1: Nutrient Uptake}
-First, we model the rate at which plants remove nutrients from the water. The specific uptake rate $\rho_i$ is determined by both the external availability (Monod kinetics) and the plant's internal saturation level (feedback inhibition):
-
-$$
-\rho_i = V_{\max, i} \cdot \underbrace{\frac{C_j}{K_{j,i} + C_j}}_{\text{External Limitation (Monod)}} \cdot \underbrace{\frac{q_{\max,i} - q_i}{q_{\max,i} - q_{\min,i}}}_{\text{Internal Quota Feedback}}
-$$
-
-where $V_{\max, i}$ is the maximum uptake capacity and $q_i$ is the internal nutrient quota. This equation ensures that plants stop absorbing nutrients when their internal stores are full, preventing unrealistic accumulation.
-
-\subsubsection{Step 2: Biomass Growth}
-The actual growth of plant biomass is driven by the internal nutrient quota $q_i$, rather than the external water concentration. The specific growth rate $\mu_i$ is defined as:
-
-$$
-\mu_i = \mu_{\max,i} \cdot f(T) \cdot f(I) \cdot \underbrace{\left( 1 - \frac{q_{\min,i}}{q_i} \right)}_{\text{Droop Equation}}
-$$
-
-This formulation implies that growth ceases if the internal quota drops to the subsistence level $q_{\min,i}$. We also include dimensionless factors $f(T)$ and $f(I)$ to account for temperature and light limitations, respectively.
-
-\subsubsection{Step 3: Internal Quota Dynamics}
-The change in the internal nutrient pool of the plant is a balance between the uptake of new nutrients and the dilution caused by biomass growth. This is described by the differential equation:
-
-$$
-\frac{d q_i}{d t} = \rho_i - \mu_i q_i
-$$
-
-\subsection{Modeling Environmental Stochasticity: Gaussian Pulse Series}
-
-To mathematically reconstruct the complexity of urban pollution patterns, we decompose the external load function into a steady baseline component and a stochastic disturbance component. First, the term $L_{base}$ captures the continuous, low-level background nutrient input, representative of daily domestic sewage or steady-state runoff.
-
-$$
-L(t) = L_{base} + \sum_{k=1}^{N_{total}} \underbrace{A_k \cdot \exp\left( -\frac{(t - \tau_k)^2}{2\sigma^2} \right)}_{\text{Random Gaussian Event } k}
-$$
-
-Superimposed on this baseline is a series of discrete disturbance events, the total count of which, $N_{total}$, is governed by a user-defined frequency parameter $\lambda$ (events per year). This formulation allows us to explicitly modulate the frequency of climate extremes to simulate different future scenarios.
-
-Regarding the temporal dynamics, the specific occurrence time of the $k$-th event, denoted by $\tau_k$, is treated as a random variable. By distributing $\tau_k$ either uniformly across the simulation period or clustering them within specific intervals, we can effectively simulate the unpredictability of weather patterns or the seasonality of monsoons (wet seasons).
-
-Furthermore, to reflect the physical reality that storm severity is highly variable, the peak intensity $A_k$ is modeled stochastically—typically following a Log-Normal distribution—acknowledging that while most rainfall events are minor, a rare few are catastrophic.
-
-Finally, the temporal persistence of each disturbance is dictated by the pulse width parameter $\sigma$, ensuring that simulated storms persist for a physically realistic duration (e.g., 1-2 days) rather than acting as instantaneous, infinitesimal shocks.
-
-% ----------------------------------------------------------------------
-% REVISED SECTION 3.4 & NEW 3.5
-% ----------------------------------------------------------------------
-
-\subsection{Community Ecology: Extended Lotka-Volterra Dynamics}
-We model the competition between the three functional groups—Emergent ($A_1$), Floating ($A_2$), and Submerged ($A_3$)—using an extended Lotka-Volterra framework. This framework incorporates density-dependent growth limitation (competition) and natural mortality.
-
-The baseline population dynamic equation for species $i$ is:
-
-$$
-\frac{d A_i}{d t} = \underbrace{\mu_i A_i \cdot \Omega_i}_{\text{Growth with Competition}} - \underbrace{m_i A_i}_{\text{Natural Mortality}} - \underbrace{D_i(t)}_{\text{Stochastic Disturbance}}
-$$
-
-Here, $\Omega_i$ represents the environmental resistance term, which quantifies how close the population is to its carrying capacity due to space and resource limitations:
-$$
-\Omega_i = \frac{K_i - \sum_{j} \alpha_{ij} A_j}{K_i}
-$$
-
-It is important to note that in real aquatic ecosystems, competition involves complex light shading mechanisms (e.g., floating plants blocking light for submerged plants). For computational tractability, these complex light shading effects between functional groups are simplified and parameterized into the interspecific competition coefficients $\alpha_{ij}$. This allows us to capture the net negative effect of one species on another without explicitly modeling the vertical light extinction profile.
-
-\subsection{Modeling Stochastic Vegetation Disturbance and Ecological Refuges}
-
-Real-world urban wetlands are subject to sudden, non-pollutant disturbances such as mechanical harvesting, pest outbreaks, or physical damage from extreme storms. To capture these dynamics, we introduce a Stochastic Disturbance Term $D_i(t)$.
-
-\subsubsection{Stochastic Mortality Pulses}
-Similar to the pollution load, the disturbance intensity $\Psi_i(t)$ is modeled as a superposition of random Gaussian pulses. However, unlike pollution, these events are species-specific (e.g., harvesting targets floating plants, while turbidity shocks target submerged plants).
-
-$$
-\Psi_i(t) = \sum_{k=1}^{N_{bio}} S_k \cdot \delta_{i, \text{target}_k} \cdot \exp\left( -\frac{(t - \tau_k)^2}{2\sigma_{bio}^2} \right)
-$$
-
-where $S_k$ is the random severity of the $k$-th event (Log-Normal distributed), $\tau_k$ is the random occurrence time, and $\delta_{i, \text{target}_k}$ is the Kronecker delta ensuring the disturbance applies only to the target species of that event.
-
-\subsubsection{The Ecological Refuge Mechanism}
-A critical feature of resilient ecosystems is the presence of an ``Ecological Refuge"—a mechanism that prevents total extinction (e.g., via seed banks, rhizomes buried in sediment, or spatial heterogeneity). In our model, biomass cannot be eliminated completely by these pulses; a minimum threshold $A_{min}$ is protected.
-
-The loss term $D_i(t)$ is therefore proportional only to the \textit{exposed} biomass above this refuge threshold:
-
-$$
-D_i(t) = \Psi_i(t) \cdot \max\left(0, A_i(t) - A_{min}\right)
-$$
-
-This formulation ensures that when biomass is abundant ($A_i \gg A_{min}$), the disturbance causes a sharp crash. However, as biomass approaches the refuge level ($A_{min}$), the loss rate drops to zero, allowing the population to persist and potentially recover once the disturbance subsides.
-
-% ----------------------------------------------------------------------
-% SECTION 4: SOLUTION STRATEGY AND CALIBRATION
-% ----------------------------------------------------------------------
-\newpage
-\section{Solution Strategy and Parameter Calibration}
-
-\subsection{Parameter Estimation}
-To validate our model, we derive parameter ranges from established wetland literature \cite{Jorgensen2011}. Values for maximum growth rates and half-saturation constants are adopted from standard datasets. The meteorological forcing data (temperature, irradiance, and precipitation) used to drive the simulation were obtained from the NASA POWER database \cite{NASA_POWER}, covering the period from 2020 to 2026.
-
-\subsection{Numerical Simulation Method}
-The coupled system consists of stiff non-linear ordinary differential equations. We implement the model using Python, utilizing the \texttt{scipy.integrate.solve\_ivp} solver which employs an adaptive Runge-Kutta method. This approach allows us to accurately track the fast dynamics of nutrient uptake and the slower dynamics of biomass succession without numerical instability.
-
-% ----------------------------------------------------------------------
-% SECTION 5: RESULTS AND DISCUSSION
-% ----------------------------------------------------------------------
-\newpage
-\section{Results and Discussion}
-
-\subsection{System Dynamics under Stochastic Disturbance}
-Using meteorological data from Darwin (representing a tropical savanna climate with distinct wet/dry seasons), we simulated the wetland dynamics over a 3-year period (Fig. 1). 
-
-\begin{figure}[h]
-	\centering
-	\includegraphics[width=0.9\textwidth]{./figures/fig1_system_dynamics.png}
-	\caption{Simulated coupled dynamics of the urban wetland ecosystem. (a) Stochastic nutrient loading showing baseline runoff superimposed with random pollution pulses. (b) Biomass dynamics of three functional groups; note the recovery of Floating plants (orange) after crash events due to the refuge threshold mechanism. (c) Water quality response, exhibiting transient spikes that correlate with loading pulses but dampen over time due to biological uptake.}
-	\label{fig:dynamics}
-\end{figure}
-
-As shown in Fig. 1b, the biomass of the three functional groups fluctuates seasonally. Notably, when the floating plant community (orange line) suffers a stochastic crash (simulated biomass removal at $t \approx 400$ and $t \approx 800$), the population does not go extinct. Instead, it hits the ``Refuge Biomass'' threshold ($5.0 \text{ g m}^{-2}$) and rapidly recovers. This validates our hypothesis that a minimum seed bank or root system is essential for resilience. Consequently, the water quality (Fig. 1c) maintains a baseline below $5.0 \text{ mg L}^{-1}$ for most of the simulation, despite frequent pollution shocks.
-
-\subsection{Biodiversity Thresholds and Functional Redundancy (Problem a \& b)}
-Our analysis confirms that specific functional compositions offer superior resilience compared to monocultures. 
-\begin{itemize}
-	\item \textbf{Monoculture Instability:} Simulations where only Floating plants were present showed high volatility in nutrient removal. During dry seasons or after biomass crashes, nutrient concentrations spiked uncontrollably due to the lack of alternative uptake pathways.
-	\item \textbf{Complementarity:} The coexistence of Emergent and Submerged plants stabilizes the system. As seen in the generated data, when Floating plants crash, Submerged plants (Blue line in Fig. 1b) often experience a temporary growth spurt due to released light competition, compensating for the loss in nutrient uptake. This \textit{functional compensation} is the mechanism behind the non-linear biodiversity threshold.
-\end{itemize}
-
-\subsection{Resilience under Climate Change Scenarios (Problem c)}
-We stress-tested the model by increasing the frequency of extreme rainfall events ($\lambda_{events}$) from 12 to 30 events per year (``Extreme Climate'' scenario).
-
-\begin{figure}[h]
-	\centering
-	\includegraphics[width=0.8\textwidth]{./figures/fig3_climate_resilience.png}
-	\caption{Water quality response under Normal vs. Extreme Climate scenarios. The red trajectory indicates that under high-frequency pulse disturbances, the system struggles to return to equilibrium, spending significantly more time above the eutrophication limit ($10 \text{ mg L}^{-1}$).}
-	\label{fig:climate}
-\end{figure}
-
-Fig. \ref{fig:climate} illustrates the erosion of resilience. Under normal conditions (blue line), the system absorbs pulses and concentrations return to baseline within 5-10 days. However, under extreme climate conditions (red line), the interval between shocks becomes shorter than the system's natural recovery time (Recovery Time $>$ Inter-pulse Interval). This leads to a ``ratchet effect'' where nutrient levels accumulate, pushing the system permanently into a turbid, eutrophic state.
-
-\subsection{Impact of Habitat Fragmentation (Problem d)}
-To address spatial constraints, we simulated habitat fragmentation by reducing the carrying capacity ($K$) and removing the ecological refuge threshold (simulating loss of edge habitats).
-
-\begin{figure}[h]
-	\centering
-	\includegraphics[width=1.0\textwidth]{./figures/fig2_fragmentation_impact.png}
-	\caption{Impact of habitat fragmentation on ecosystem stability. (Left) Total biomass in fragmented habitats is not only lower but also more volatile. (Right) Probability density function of nutrient concentrations; fragmented habitats have a ``fatter tail," indicating a much higher probability of observing extreme pollution events.}
-	\label{fig:fragmentation}
-\end{figure}
-
-The results (Fig. \ref{fig:fragmentation}) are stark. The ``Fragmented'' system (red) shows a significantly higher variance in water quality. The probability distribution of nutrient concentrations shifts to the right, meaning high-pollution events are no longer rare outliers but common occurrences. This quantifies the value of spatial integrity: larger habitats provide the biological inertia necessary to buffer against stochastic inputs.
-
-% ----------------------------------------------------------------------
-% SECTION 6: MANAGEMENT RECOMMENDATIONS
-% ----------------------------------------------------------------------
-\newpage
-\section{Urban Wetland Management Plan}
-Based on the simulation results, we propose the following strategies:
-
-\subsection{Ecological Zoning Strategy}
-Given the complementarity observed in Fig. 1b, we recommend a 40-30-30 spatial configuration:
-\begin{itemize}
-	\item 40\% Emergent Zone: To act as the primary physical filter for runoff and stabilize sediments (high $K$ value).
-	\item 30\% Mixed Deep Zone: To support Submerged vegetation which is critical for polishing water quality during ``calm'' periods.
-	\item 30\% Open Water: Managed to control Floating vegetation density, preventing the light-limitation crash observed in our sensitivity analysis.
-\end{itemize}
-
-\subsection{The ``Refuge'' Design Principle}
-Our model showed that the ``Refuge Biomass'' parameter is critical for recovery. Management must artificially engineer these refuges:
-\begin{itemize}
-	\item Substrate Heterogeneity: Install root-protection meshes or rock piles that prevent complete uprooting of plants during flash floods (ensuring $A > A_{min}$).
-	\item Seed Banks: Maintain un-dredged patches in the wetland to preserve the seed bank for post-disturbance recovery.
-\end{itemize}
+\heading{SUMMARY}{Keeping a sunken campus plaza below 150 mm}
+{\large\itshape How storm timing changes the least-cost drainage design\par}
+
+\panel{\textbf{Decision.} For all five specified conditions, install Pump V and enlarge
+the gravity opening to $0.050\ \mathrm{m^2}$. The construction cost is
+\textbf{CNY 67,500}. Under combined changes, the mid-peaking
+storm sets the maximum depth of $0.149797$ m. The early storm leaves the
+most water at minute 120, with a depth of $0.010321$ m.}
+
+\sub{What the extra CNY 33,900 buys}
+The existing plaza receives $573.333$ cubic metres of runoff in each baseline
+storm. The late storm produces the deepest water, but the early storm keeps
+the plaza above the limit for the longest time. An opening of $0.077\ \mathrm{m^2}$
+with Pump II handles all three baseline storms for CNY 33,600. It fails in
+ten of the twelve tests with changed conditions.
+
+\plot{overview}
+\captionline{1}{Each line joins the worst peaks for two designs under the same
+condition. Squares show Pump II with a $0.077\ \mathrm{m^2}$ opening;
+circles show Pump V with $0.050\ \mathrm{m^2}$. The numerical columns
+resolve the small margins next to the dashed limit.}
+
+\sub{Why operating changes alone cannot close the gap}
+During the strongest ten minutes under combined changes, inflow reaches
+$0.420\ \mathrm{m^3/s}$. Even with Pump II continuously available and gravity
+drainage at its upper bound, at least $146.400\ \mathrm{m^3}$ must accumulate.
+Only $126.8625\ \mathrm{m^3}$ fits below the limit, even from a dry start.
+No change in the Pump II start and stop times can absorb that excess.
+
+\sub{How we checked the decision}
+We integrated a volume balance between rainfall changes and pump switches,
+then examined all 456 permitted designs across 15 tests each. A second solver
+independently checked both winners and cases near the limits. Three
+openings larger than the optimum fail with Pump V because the pump
+restarts at an unfavorable point in the storm. If the university
+wants at least 1 mm of clearance under both limits, the least-cost option
+rises to CNY 68,100.
 
 \newpage
-\section{Conclusion}
-This study successfully established a dynamic model coupling nutrient mass balance, Droop physiology, and Lotka-Volterra competition. By simulating 3 years of data from typical dry/wet climate zones (e.g., Darwin), we quantified that functional diversity acts as a biological buffer. The visual evidence confirms that while climate extremes threaten to overwhelm this buffer, maintaining spatial connectivity and habitat refuges can significantly extend the resilience threshold of urban wetlands.
+\begingroup
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\parskip}{4pt}
+\heading{01 \quad MODEL}{From rainfall to stored water}
+For a horizontal water surface at depth $h$, the surface area and volume are
+\[
+ A(h)=(40+10h)(20+10h),\qquad
+ V(h)=\int_0^h A(z)\,dz=800h+300h^2+\tfrac{100}{3}h^3.
+\]
+\plot{section}
+\captionline{2}{Each wall adds $5h$ to the width. The vertical scale is exaggerated.}
 
-% References
-\begin{thebibliography}{99}
-	% 1. Scheffer (Nature 2001) - 关于生态系统稳态转换的核心理论
-	\bibitem{Scheffer2001} M. Scheffer, S. Carpenter, J. A. Foley, C. Folke, and B. Walker, Catastrophic shifts in ecosystems, \textit{Nature}, 413: 591-596, 2001.
-	
-	% 2. Tilman (Science 1997) - 关于功能多样性对生态过程的影响
-	\bibitem{Tilman1997} D. Tilman, J. Knops, D. Wedin, P. Reich, M. Ritchie, and E. Siemann, The Influence of Functional Diversity and Composition on Ecosystem Processes, \textit{Science}, 277: 1300-1302, 1997.
-	
-	% 3. van Nes (The American Naturalist 2004) - 关于微小干扰引发巨大变化
-	\bibitem{VanNes2004} E. H. van Nes and M. Scheffer, Large Species Shifts Triggered by Small Forces, \textit{The American Naturalist}, 164: 255-266, 2004.
-	
-	% 4. Ives (Science 2007) - 关于生态系统稳定性和多样性
-	\bibitem{Ives2007} A. R. Ives and S. R. Carpenter, Stability and Diversity of Ecosystems, \textit{Science}, 317: 58-62, 2007.
-	
-	% 5. Srivastava (Annual Review 2005) - 关于生物多样性与保护
-	\bibitem{Srivastava2005} D. S. Srivastava and M. Vellend, Biodiversity-Ecosystem Function Research: Is It Relevant to Conservation?, \textit{Annual Review of Ecology, Evolution, and Systematics}, 36: 267-294, 2005.
-	
-	% 6. NASA POWER Database - 气象数据来源
-	\bibitem{NASA_POWER} NASA Langley Research Center, NASA Prediction of Worldwide Energy Resources (POWER) Project: Meteorological Data (2020-2026), \url{https://power.larc.nasa.gov/data-access-viewer/}, Accessed: 2026-01-02.
-	
-	% 7. Jorgensen (书) - 如果正文中用到了 CSTR 或生态建模基础，建议加上这本基础书
-	\bibitem{Jorgensen2011} S. E. Jorgensen and G. Bendoricchio, \textit{Fundamentals of Ecological Modelling: Applications in Environmental Management and Research}, Elsevier, 2011.
-	
-\end{thebibliography}
-	
-	\newpage
-	% Appendix
-	
-\section{Appendix}
+Runoff arrives immediately. The catchment includes the plaza and $C$
+accounts for losses. The largest simulated depth,
+$0.668849$ m, stays below the $0.80$ m rim.
 
-Here we provide the core Python implementation of the coupled Bio-Hydro-Chemical model. The simulation utilizes the \texttt{scipy.integrate.solve\_ivp} solver with an RK45 (Runge-Kutta) method.
+\sub{Flow balance and switch logic}
+Let $i(t)$ be the listed intensity in mm/h, $m$ its multiplier and $t$ time
+in seconds. Inflow $I$ and gravity discharge $G$ in $\mathrm{m^3/s}$ are
+\[
+ I=\frac{10\,000\,Cmi}{1000\cdot3600}=\frac{Cmi}{360},\qquad
+ G(h)=\beta\min\{0.62a\sqrt{2(9.81)h},\,0.080\}.
+\]
+Here $a$ is the opening area in $\mathrm{m^2}$ and $\beta$ scales both branches.
+The pump bypasses the pipe. With flow $P$ and binary state $s$,
+\[
+ A(h)\dot h=I-G(h)-sP,\qquad h(0)=s(0)=0.
+\]
+The pump starts as $h$ rises to $0.060$ m and stops as it falls to $0.020$ m,
+retaining its state between switches. Without a pump $P=0$. Rain changes
+at ten-minute boundaries and ends at minute 80. Once dry with no input,
+the basin remains empty through minute 240.
 
-% ----------------------------------------------------------------------
-% LISTING 1: PARAMETERS AND STOCHASTICITY
-% ----------------------------------------------------------------------
-\begin{lstlisting}[language=Python, caption={Parameter Initialization and Stochastic Event Generation}, label={lst:params}]
-	import numpy as np
-	from scipy.integrate import solve_ivp
-	from data_loader import RealWeatherStation 
-	
-	class WetlandParameters:
-	def __init__(self, csv_file, sim_days):
-	# --- 1. Load Environmental Data ---
-	# Data source: NASA POWER (2020-2026)
-	self.ws = RealWeatherStation(csv_file, t_end=sim_days)
-	self.func_T = self.ws.get_temperature_func()
-	self.func_I = self.ws.get_light_func()
-	# Runoff based on rainfall coefficient
-	self.func_Q = self.ws.get_runoff_func(base_flow=50.0, coeff=20.0)
-	
-	# --- 2. System Constants ---
-	self.V = 1000.0              # Water Volume (m3)
-	self.L_conc_base = 2.0       # Baseline Nutrient Conc (g/m3)
-	
-	# --- 3. Stochastic Pollution Pulses ---
-	self.lambda_events = 12      # Frequency: 12 events/year
-	self.pulse_sigma = 1.0       # Duration: ~2 days
-	self.amp_mu = np.log(1000)   # Log-Normal Mean Intensity
-	self.amp_sigma = 0.8         
-	self._generate_pollution_events(sim_days)
-	
-	# --- 4. Biomass Disturbance & Refuges ---
-	self.lambda_bio = 4.0        # Crash Frequency: 4 times/year
-	self.bio_pulse_sigma = 2.0   
-	self.bio_refuge_min = 5.0    # Ecological Refuge (g/m2)
-	self._generate_biomass_events(sim_days)
-	
-	# --- 5. Biological Parameters ---
-	# Order: [Emergent, Floating, Submerged]
-	self.mu_max_uptake = np.array([2.0, 1.8, 2.5])
-	self.K_half = np.array([0.5, 0.5, 0.2])
-	self.K_carrying = np.array([5000.0, 3000.0, 2000.0])
-	self.alpha = np.array([[1.0, 0.2, 0.1],   # Competition Matrix
-	[0.4, 1.0, 0.5],
-	[0.8, 0.6, 1.0]])
-	
-	def _generate_pollution_events(self, sim_days):
-	"""Generates random timing and intensity for pollution."""
-	n = int(self.lambda_events * (sim_days / 365))
-	self.tau_k = np.sort(np.random.uniform(0, sim_days, n))
-	self.A_k = np.random.lognormal(self.amp_mu, self.amp_sigma, n)
-	
-	def get_pulse_load(self, t):
-	"""Calculates instantaneous pulse load at time t."""
-	delta = t - self.tau_k
-	# Vectorized Gaussian superposition
-	return np.sum(self.A_k * np.exp(-(delta**2)/(2*self.pulse_sigma**2)))
-\end{lstlisting}
+\sub{Where the pipe becomes the bottleneck}
+The branches meet at $h_c=(0.080/(0.62a))^2/19.62$, independent of $\beta$.
+At $0.150$ m the first permitted opening to reach pipe capacity is
+$0.076\ \mathrm{m^2}$. A larger opening can still improve flow at lower depths.
 
-% ----------------------------------------------------------------------
-% LISTING 2: THE MODEL CORE
-% ----------------------------------------------------------------------
-\begin{lstlisting}[language=Python, caption={The Coupled Differential Equations (Wetland Model)}, label={lst:model}]
-	def wetland_model(t, y, params):
-	# --- A. Unpack State Variables ---
-	# y[0]: Nutrient Conc, y[1-3]: Biomass, y[4-6]: Internal Quota
-	C = np.maximum(0, y[0])
-	A = np.maximum(0, y[1:4])
-	q = np.maximum(params.q_min, y[4:7]) 
-	
-	# --- B. Get Environmental Forcing ---
-	T_curr = params.func_T(t)
-	I_curr = params.func_I(t)
-	Q_curr = params.func_Q(t)
-	f_T = params.theta_T ** (T_curr - 20.0) # Temp Correction
-	
-	# --- C. Process Rates (Droop Model) ---
-	# 1. Nutrient Uptake (Monod + Feedback)
-	ext_lim = C / (params.K_half + C)
-	int_feed = (params.q_max - q) / (params.q_max - params.q_min)
-	rho = params.mu_max_uptake * f_T * ext_lim * np.clip(int_feed,0,1) * A
-	
-	# 2. Biomass Growth (Droop Equation)
-	droop = 1 - (params.q_min / np.maximum(q, 1e-9))
-	mu = params.mu_max_growth * f_T * I_curr * np.clip(droop, 0, 1)
-	
-	# 3. Competition (Lotka-Volterra)
-	comp = (params.K_carrying - params.alpha @ A) / params.K_carrying
-	
-	# --- D. Stochastic Disturbance Logic ---
-	# Calculate pulse mortality rate
-	pulse_rate = params.get_biomass_disturbance(t)
-	# Apply refuge logic: only biomass above min threshold is affected
-	exposed_A = np.maximum(0, A - params.bio_refuge_min)
-	loss = pulse_rate * exposed_A
-	
-	# --- E. Differential Equations ---
-	# dA/dt: Growth - Natural Mortality - Pulse Disturbance
-	dA_dt = mu * A * comp - params.mortality * A - loss
-	
-	# dq/dt: Dilution by growth
-	specific_uptake = np.zeros(3)
-	mask = A > 1e-6
-	specific_uptake[mask] = rho[mask] / A[mask]
-	dq_dt = specific_uptake - (mu * q)
-	
-	# dC/dt: Mass Balance
-	L_total = Q_curr * params.L_conc_base + params.get_pulse_load(t)
-	decomp = params.k_decomp * f_T * np.sum(params.mortality * A) * 0.5
-	trans = params.k_trans * f_T * C * params.V
-	
-	dC_dt = (L_total - Q_curr*C - np.sum(rho) + decomp - trans) / params.V
-	
-	return np.concatenate(([dC_dt], dA_dt, dq_dt))
-\end{lstlisting}
+\plot{gravity}
+\captionline{3}{Baseline flow. Dots mark saturation, the red line the depth ceiling.}
 
-% ----------------------------------------------------------------------
-% LISTING 3: EXECUTION
-% ----------------------------------------------------------------------
-\begin{lstlisting}[language=Python, caption={Simulation Execution and Solver Configuration}, label={lst:exec}]
-	if __name__ == "__main__":
-	CITY_NAME = 'darwin' # Example: Tropical Savanna Climate
-	SIM_DAYS = 365 * 3   # 3-Year Simulation
-	
-	# Initialize Parameters with Real Data
-	params = WetlandParameters(f"./datasets/{CITY_NAME}.csv", SIM_DAYS)
-	
-	# Initial Conditions: [C, A_emergent, A_float, A_sub, q_e, q_f, q_s]
-	y0 = np.concatenate(([5.0], [100.0, 50.0, 20.0], [0.02, 0.02, 0.02]))
-	
-	# Time Evaluation Points
-	t_eval = np.linspace(0, SIM_DAYS, 3000) 
-	
-	# Run RK45 Solver
-	print(f"Running simulation for {CITY_NAME}...")
-	sol = solve_ivp(wetland_model, (0, SIM_DAYS), y0, 
-	args=(params,), t_eval=t_eval, method='RK45')
-	
-	# (Plotting code omitted for brevity)
-\end{lstlisting}
-	
+\newpage
+\endgroup
+\heading{02 \quad SOLUTION METHOD}{Resolving switches and peaks between observations}
+Two switches can occur within one rainfall interval. We track
+continuous depth and the current pump state, with separate events for
+a rain change, a switch and an empty basin. The solver records levels at
+the requested times even when no physical event occurs there.
+
+\sub{Time between two depths}
+Between events set $r=I-sP$, $k=0.62\beta a\sqrt{19.62}$ and
+$b=0.080\beta$. Separating variables gives the time in seconds to move
+from $h_0$ to a reachable depth $u$,
+\[
+ T(u)=\int_{h_0}^{u}\frac{A(h)}{r-\min(k\sqrt h,b)}\,dh .
+\]
+Split at $h_c=(b/k)^2$. On the capped branch the elapsed time is
+$\Delta V/(r-b)$ for nonzero net flow. Below the cap, substitute
+$x=\sqrt h$. The numerator becomes $(1600x+1200x^3+200x^5)\,dx$.
+With $x_0,x_1$ the transformed endpoints, the time is
+$1600J_1+1200J_3+200J_5$, where
+\[
+ J_n=\int_{x_0}^{x_1}\frac{x^n}{r-kx}\,dx,\quad
+ J_0=\frac1k\log\left|\frac{r-kx_0}{r-kx_1}\right|,\quad
+ J_n=\frac{rJ_{n-1}-(x_1^n-x_0^n)/n}{k}.
+\]
+For $r=0$ cancel $x$ first. At equilibrium hold depth fixed until the next
+input change. Otherwise, advance to the next switch or drying event if
+it precedes the next time boundary. If it does not, solve $T(u)=\Delta t$
+on the reachable segment by a bracketed root search (absolute tolerance
+$2\times10^{-15}$ m). Within each segment the sign of $\dot h$ cannot
+reverse. Checking endpoints therefore captures the first maximum.
+We split at every crossing of $0.150$ m and sum time strictly above it.
+
+\sub{A close decision in the late baseline storm}
+Pump II is running at minute 70. The last burst lasts exactly 600 seconds.
+Starting from $h_{70}$, we calculate the time to reach pipe capacity and
+the time to reach the ceiling if this intensity were maintained.
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule $a$ ($\mathrm{m^2}$) & $h_{70}$ (m) & $h_c$ (m) & $T(h_c)$ (s) & $T(0.150)$ (s) & Peak (m)\\\midrule
+\tableinput{tables/threshold.tex}\bottomrule
+\end{tabular*}\end{center}
+\plot{threshold}
+\captionline{4}{At $0.076\ \mathrm{m^2}$ the level crosses the limit
+$7.682565$ seconds before rain stops. At $0.077\ \mathrm{m^2}$ it would
+need another $0.605223$ seconds of rain. The actual curves use zero
+inflow after minute 80.}
+\newpage
+\heading{03 \quad PROBLEM 1}{A later burst raises the peak but shortens exposure}
+The existing opening has $a=0.025\ \mathrm{m^2}$ and no pump. All three storms
+deliver $430/6$ mm of rain. The difference in depth at minute 80 therefore
+measures the effect of drainage during the storm.
+\plot{existing}
+\captionline{5}{Rainfall and depth share a time axis in each column. Solid dots
+mark first maxima, open circles the 120-minute check. The shaded area and
+the strip below each curve identify time above 150 mm.}
+
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Storm & Peak (m) & First peak (min) & Above 0.150 m (min)\\\midrule
+\tableinput{tables/peaks.tex}\bottomrule
+\end{tabular*}
+
+\medskip
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule Minute & Early (m) & Mid (m) & Late (m)\\\midrule
+\tableinput{tables/samples.tex}\bottomrule
+\end{tabular*}\end{center}
+
+\sub{Rainfall peaks and water peaks occur at different times}
+At the end of the early storm's strongest burst, the depth is still
+rising. Rain continues to supply water faster than the existing outlet
+can drain it. Only at minute 50 does the inflow drop below the discharge.
+The mid-peaking storm makes this transition at minute 70. In the late
+storm the strongest burst lasts until rainfall stops, so the water level
+peaks at minute 80. All three exceed the recovery target at minute 120.
+\newpage
+\heading{04 \quad PROBLEM 1}{How storm timing changes the drainage balance}
+The runoff volume reaching the plaza by minute 80 is
+$10\,000(0.80)(430/6)/1000=573.333\ \mathrm{m^3}$ in each storm.
+Let $R(t)$ denote cumulative runoff and $D(t)$ cumulative gravity discharge.
+With no pump, storage is $V(h(t))=R(t)-D(t)$.
+\plot{cumulative}
+\captionline{6}{The storms end with equal cumulative inflows but different
+discharged volumes. In both panels solid, dashed and dotted lines denote
+early, mid and late storms, respectively. The vertical scales differ.}
+
+\sub{Why the order at minute 80 follows from conservation}
+Summing the rainfall intervals gives $R_{\rm early}\ge R_{\rm mid}\ge
+R_{\rm late}$ at each boundary. Linear interpolation preserves the
+inequalities throughout every interval because intensity is constant there.
+
+Take two patterns with $R_1\ge R_2$ throughout and set $z=D_1-D_2$.
+If $z<0$, then $V_1-V_2=R_1-R_2-z>0$. Since storage increases strictly
+with depth and gravity flow is nondecreasing, $\dot z=G(h_1)-G(h_2)\ge0$
+wherever $z<0$. A continuous difference starting at zero cannot enter
+a negative interval on which it is nondecreasing. Thus $D_1\ge D_2$.
+When both inflows have the same cumulative total, $V_1\le V_2$.
+The late storm leaves $77.15\ \mathrm{m^3}$ more water than the early one.
+
+\sub{Why the shallower storm lasts longer above the limit}
+For the existing opening $h_c=1.357743$ m exceeds the rim height. After
+minute 80 the entire recession therefore follows $A(h)\dot h=-k\sqrt h$.
+Write $F(h)=1600\sqrt h+400h^{3/2}+40h^{5/2}$. The downward crossing
+time in minutes is
+\[
+ t_{\downarrow}=80+\frac{F(h_{80})-F(0.150)}{60k}.
+\]
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule Storm & $t_{\uparrow}$ (min) & $t_{\downarrow}$ (min) &
+$G(h_{\max})$ ($\mathrm{m^3/s}$) & $D_{80}$ ($\mathrm{m^3}$)\\\midrule
+\tableinput{tables/crossings.tex}\bottomrule
+\end{tabular*}\end{center}
+The early storm crosses upward $42.496564$ minutes sooner than the late
+one, but falls back below the ceiling only $27.982554$ minutes sooner.
+The difference accounts for its extra $14.514010$ minutes of exposure.
+
+\newpage
+\heading{05 \quad PROBLEM 2}{The least-cost baseline design}
+Let $n=1000a\in\{25,\ldots,100\}$ and $p$ denote one of the six pump
+options, including no pump. For a set of tests $\mathcal S$ we solve
+\[
+ \min_{n,p}\ 300(n-25)+K_p
+ \quad\text{subject to}\quad
+ \max_{t\in[0,14400]}h_j(t)\le0.150,\quad h_j(7200)\le0.020
+ \quad(j\in\mathcal S).
+\]
+$K_p$ covers purchase and installation. Operating and maintenance costs
+are excluded. Here $\mathcal S$ consists of the three baseline storms
+with $(m,C,\beta)=(1,0.80,1)$.
+
+\sub{Enumerating the construction choices}
+For each pump, we list the smallest feasible opening and its total cost. Each $0.001\ \mathrm{m^2}$ step costs CNY 300. We tested all 456 designs using unrounded depths.
+Of these, 252 pass. All 200 designs cheaper than the winner fail at least one test.
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule Pump & Flow ($\mathrm{m^3/s}$) & $K_p$ (CNY) & Feasible count & Area ($\mathrm{m^2}$) & Total (CNY)\\\midrule
+None &0.000&0&0&---&---\\
+I&0.080&12,000&0&---&---\\
+\textbf{II}&0.120&18,000&24&\textbf{0.077}&\textbf{33,600}\\
+III&0.160&35,000&76&0.025&35,000\\
+IV&0.200&48,000&76&0.025&48,000\\
+V&0.240&60,000&76&0.025&60,000\\\bottomrule
+\end{tabular*}\end{center}
+\plot{baseline}
+\captionline{7}{Pump II at $0.077\ \mathrm{m^2}$. Shading spans the 20--60 mm
+switching band. The strips show when the pump runs. Only the late storm
+requires two starts. In all three tests the plaza stays dry after minute 120.}
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Storm & Maximum (m)& At 120 min (m)& Both limits\\\midrule
+\tableinput{tables/baseline.tex}\bottomrule
+\end{tabular*}\end{center}
+\panel{The upgrade costs CNY 15,600 and Pump II costs CNY 18,000.
+One step smaller, $0.076\ \mathrm{m^2}$, gives $0.150956$ m in the late
+storm. The winning design leaves only $0.0754$~mm of peak clearance.}
+
+\newpage
+\heading{06 \quad PROBLEM 3}{Why changing the pump schedule falls short}
+We retain Pump II and $a=0.077\ \mathrm{m^2}$. The first three changes
+individually set $m=1.20$, $C=0.90$ or $\beta=0.70$ with other parameters
+at baseline. The combined test uses all three values together. Rainfall
+multipliers leave the interval lengths and dry period unchanged.
+
+\sub{Performance under the original switching rule}
+\stress{stress}
+All twelve tests meet the recovery limit. Peak depth causes all ten failures.
+The late storm gives the highest peak in each condition for Pump II.
+
+\sub{A bound valid for every admissible schedule}
+In each combined storm there is one 600-second burst at $140\times1.2$
+mm/h. During it $I=0.90(1.20)(140)/360=0.420\ \mathrm{m^3/s}$.
+For an arbitrary pump control $u(t)$, including any start and stop schedule,
+\[
+ 0\le u(t)\le0.120,\qquad G(h)\le0.70(0.080)=0.056 .
+\]
+If $t_0$ is the start of the burst, integrating conservation yields
+\begin{align*}
+ V(h(t_0+600))&=V(h(t_0))+\int_{t_0}^{t_0+600}(I-G-u)\,dt\\
+ &\ge 0+600(0.420-0.056-0.120)=146.400\ \mathrm{m^3}.
+\end{align*}
+\panel{At the permitted ceiling, $V(0.150)=126.8625\ \mathrm{m^3}$.
+Even granting maximum discharge for the entire burst and zero initial
+storage leaves a shortfall of $19.5375\ \mathrm{m^3}$. Since $V$ increases
+strictly, all three storms must breach the ceiling under any schedule.}
+
+\plot{burst}
+\captionline{8}{Optimistic allocation of the burst volume, in $\mathrm{m^3}$.
+The calculation credits a dry basin and both outlets at full capacity.
+Any initial water or lower flow increases the excess.}
+
+\newpage
+\heading{07 \quad OPTIMALITY CHECK}{Which pumps can be ruled out before simulation?}
+The preceding argument allows any control schedule for Pump II. For the
+construction choices we must restore the specified switching depths.
+That restriction makes a stronger bound possible. We use the early storm
+as a single counterexample for each class of undersized pumps.
+
+\sub{Bounding the time to reach 85 mm}
+Consider the first 600 seconds. Let $(I_0,\beta,P_*)$ be
+$(0.80\cdot140/360,1,0.080)$ for baseline with at most Pump I, or
+$(0.420,0.70,0.200)$ for combined changes with at most Pump IV.
+All flows are in $\mathrm{m^3/s}$. In either test,
+$I_0>0.080\beta+P_*$, so depth increases strictly even with the strongest
+outlets under consideration. Before $0.060$ m, the pump must remain off.
+
+Divide the rise into 17 bands with endpoints $h_i=0.005i$ m. At any
+allowed opening, outflow over the interior of band $i$ is bounded above by
+\[
+ B_i=\beta\min\{0.062\sqrt{19.62h_i},0.080\}
+       +P_*\,\mathbf{1}_{\{i>12\}} .
+\]
+This uses the largest opening, $0.100\ \mathrm{m^2}$, and the greatest
+head within each band. Since the net inflow is at least $I_0-B_i>0$,
+the time to reach $0.085$ m satisfies
+\[
+ t_{85}\le U=\sum_{i=1}^{17}
+ \frac{V(h_i)-V(h_{i-1})}{I_0-B_i}.
+\]
+Both bounds are below 600 seconds. After reaching 85 mm, even crediting
+the full pipe and pump capacities for the rest of the burst gives
+\[
+ V_{10}\ge L_{10}=V(0.085)+(600-U)(I_0-0.080\beta-P_*).
+\]
+
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule Largest pump & $U$ (s) & $L_{10}$ ($\mathrm{m^3}$) & Test minute & Lower bound ($\mathrm{m^3}$)\\\midrule
+\tableinput{tables/bounds.tex}\bottomrule
+\end{tabular*}\end{center}
+\note{We round the uncapped gravity term upward to multiples of
+$10^{-9}\ \mathrm{m^3/s}$ and use rational arithmetic. Displayed time bounds
+round upward and storage bounds downward.}
+
+\sub{Two exclusions from one calculation}
+\textbf{Baseline.} In minutes 10--30 the intensity remains 80 mm/h.
+Adding $1200(0.80\cdot80/360-0.080-0.080)$ to $L_{10}$ gives at least
+$133.511770\ \mathrm{m^3}$ by minute 30. Both the unpumped option and Pump I fail.
+Pump III alone costs CNY 35,000, more than the entire Pump II solution.
+The area search therefore decides the baseline optimum within Pump II.
+
+\textbf{Combined changes.} Already at minute 10, the lower bound for
+Pump IV or smaller exceeds the storage limit of $126.8625\ \mathrm{m^3}$.
+Only Pump V remains. This bound establishes necessity under the prescribed
+switching rule. We still need to check every storm for feasibility.
+
+\newpage
+\heading{08 \quad PROBLEM 3}{A design for all fifteen tests}
+We used the original switching thresholds and repeated the search
+with all five conditions in $\mathcal S$. The table gives each pump's
+smallest attainable worst peak across its 76 candidate openings. A value
+above $0.150$ m rules out the entire pump class.
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule Pump & None & I & II & III & IV & V\\\midrule
+Minimax peak (m)&0.569105&0.374239&0.300374&0.219470&0.170487&0.138747\\
+Feasible designs &0&0&0&0&0&48\\\bottomrule
+\end{tabular*}\end{center}
+Only Pump V ($0.240\ \mathrm{m^3/s}$) works. Its lowest-cost opening is
+$0.050\ \mathrm{m^2}$. At $0.049\ \mathrm{m^2}$ the combined mid-peaking
+storm reaches $0.150383$ m. All 394 cheaper designs fail. The new opening
+costs CNY 7,500 and the pump costs CNY 60,000. Relative to the baseline
+design we save CNY 8,100 on the opening and spend CNY 42,000 more on the pump.
+
+\sub{Verification of the CNY 67,500 design}
+\stress{robust}
+\sub{Recommendation to the university}
+\panel{Approve Pump V with a $0.050\ \mathrm{m^2}$ effective gravity opening
+if the plaza must meet both limits under every specified condition. Budget
+CNY 67,500 before construction, an increase of CNY 33,900 over the baseline
+design. This is the least expensive compliant choice. Changing the control
+schedule alone cannot protect the baseline system during the strongest
+burst. The new design leaves only about 0.20 mm of peak clearance under the
+combined mid-peaking storm. Verify the effective opening, pump flow and
+switching depths before acceptance. If the university wants at least 1 mm of
+clearance under both limits, a $0.052\ \mathrm{m^2}$ opening with the same pump
+costs an additional CNY 600. Test further changes against every storm, since
+a larger opening can delay pump activation.}
+
+\newpage
+\heading{09 \quad DESIGN SENSITIVITY}{When a larger opening raises the peak}
+For each opening with Pump V we take the maximum over all 15 tests. The
+combined mid-peaking storm governs through $0.070\ \mathrm{m^2}$.
+At $0.071\ \mathrm{m^2}$ the combined late storm takes over and remains
+the most demanding through $0.100\ \mathrm{m^2}$.
+
+\plot{envelope}
+\captionline{9}{Each point represents a permitted opening. With both limits
+applied, the feasible areas in units of $0.001\ \mathrm{m^2}$ are 50--74 and
+78--100. A search that assumes every enlargement helps could miss the gap.}
+
+\sub{Why the final restart matters}
+\plot{timing}
+\captionline{10}{Combined late storm. Dots mark the final restart at 60 mm.
+Shading marks the first two minutes of the intense burst. The peak values
+above the panels occur at minute 80, after the interval shown.}
+
+At $0.074\ \mathrm{m^2}$, the pump restarts at minute $67.623092$ and has
+time to lower the water level before the burst. At $0.076\ \mathrm{m^2}$,
+it restarts at minute $69.997450$. Depths at minute 70 are $0.054193$ and
+$0.059993$ m, respectively. The second design starts the burst with more
+water than the first. Its higher gravity flow cannot make up this difference
+by minute 80. The peaks are $0.148039$ and $0.151907$ m.
+
+\newpage
+\heading{10 \quad VALIDATION}{How much clearance does the design leave?}
+\sub{Cost of a tighter operating target}
+The least-cost design leaves $0.203$ mm below the peak limit and $9.679$ mm
+below the recovery limit. To measure the price of extra clearance, we
+repeat the cost comparison for targets of $(150-d)$ mm at the peak and
+$(20-d)$ mm at minute 120. This sensitivity test keeps all 15 storms and
+the original switching rule. The contest uses $d=0$.
+
+\begin{center}\small
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule $d$ (mm) & Area ($\mathrm{m^2}$) & Cost (CNY) & Extra (CNY) & Peak (m) & At 120 min (m)\\\midrule
+\tableinput{tables/margins.tex}\bottomrule
+\end{tabular*}\end{center}
+\note{All rows use Pump V. The last two columns give the separate maxima over
+the 15 tests. Extra cost is measured from the CNY 67,500 design.}
+
+\panel{For CNY 6,000 more, $0.070\ \mathrm{m^2}$ gives the lowest worst-case
+peak across all 456 designs. Its peak clearance is $11.253$ mm. No permitted
+design provides 12 mm of clearance under both limits. These margins apply
+to the specified storms and do not quantify the likelihood of flooding.}
+
+\sub{Independent time integration and water balance}
+We checked 339 design--storm pairs, including the existing system, all
+clearance targets above and every case within $0.0005$ m of either contest limit.
+An independent eighth-order Runge--Kutta solver (DOP853) integrated depth
+and cumulative outflow in time. It restarted at rainfall changes, switches
+and drying, using relative tolerance $2\times10^{-12}$. We repeated the test
+with two maximum step sizes. The bounds below are rounded up.
+\begin{center}\small
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule Step cap (s)& Depth difference (m)& Volume residual ($\mathrm{m^3}$)& Duration error (min)\\\midrule
+90 & $5.0\times10^{-12}$ & $4.9\times10^{-12}$ & $5.7\times10^{-11}$\\
+30 & $3.3\times10^{-11}$ & $4.9\times10^{-12}$ & $5.8\times10^{-11}$\\\bottomrule
+\end{tabular*}\end{center}
+Depth differences cover maxima and all seven snapshots. We evaluated
+$|V+\int(G+sP)\,dt-\int I\,dt|$ at event and interval endpoints, and
+compared exceedance durations for the existing system. Both runs preserved
+every tested pass decision and all reported six-decimal depths. The adaptive solver can take different
+steps near a change in discharge, so a tighter step cap need not reduce
+the largest discrepancy.
+
+\sub{Scope and reproducibility}
+Delays, uncertain coefficients and unlisted storms could change the design margins. The only
+physical inputs are the contest statement \emph{Flood Mitigation for a
+Sunken Campus Plaza} and Attachments 1--3 (rainfall, pumps, scenarios).
+The Python code uses SciPy 1.18.1 for root finding and independent
+integration. It regenerates the search, tables and plots.
 \end{document}
