@@ -1,0 +1,18 @@
+# LaTeX build output
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# Temporary diagnostics
+/report/debug.tex
+/report/probe.tex
+/report/debug.*
+/report/probe.*
+
+# Office lock files
+.~lock.*
