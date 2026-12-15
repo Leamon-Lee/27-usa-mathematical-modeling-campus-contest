@@ -16,3 +16,7 @@
 
 # Office lock files
 .~lock.*
+
+/review/
+__pycache__/
+*.pyc

@@ -1,0 +1,83 @@
+% Local school-submission styling. No identifying information in the PDF metadata.
+\usepackage{colortbl}
+\usepackage[unicode,hidelinks,bookmarksopen,bookmarksnumbered=false]{hyperref}
+\hypersetup{pdftitle={Keeping a sunken campus plaza below 150 mm},
+  pdfsubject={Flood mitigation for a sunken campus plaza},pdfauthor={}}
+\definecolor{slate}{HTML}{4A6275}
+\definecolor{grid}{HTML}{A0B6C1}
+\definecolor{hairline}{HTML}{C6D6DF}
+\definecolor{pale}{HTML}{E7F0F5}
+\definecolor{bodyink}{HTML}{162D3E}
+\definecolor{sea}{HTML}{006F63}
+\definecolor{wash}{HTML}{EFF7F5}
+\font\teamface="Microsoft YaHei" at 10pt
+\font\teamstrong="Microsoft YaHei/B" at 10pt
+\font\teamdigits="Arial" at 10.5pt
+\font\displayface="Segoe UI/B" at 18.2pt
+\font\summaryface="Segoe UI/B" at 19pt
+\font\subface="Segoe UI Semibold" at 12.3pt
+\font\labelface="Segoe UI/B:letterspace=6" at 8.5pt
+\font\runface="Segoe UI" at 9pt
+\font\runbold="Segoe UI/B:letterspace=6" at 8.3pt
+\font\tableface="Segoe UI Semibold" at 9.5pt
+\font\figureface="Segoe UI/B" at 9.2pt
+\font\footface="Segoe UI Semibold:letterspace=4" at 8.0pt
+\font\pagenumberface="Segoe UI/B" at 9pt
+
+% Keep the original six-column registration form, including the blank corner.
+\newlength{\rosterspan}
+\newcommand{\teamheader}[2]{\makebox[#1\rosterspan][c]{\teamstrong\color{ink}#2}}
+\newcommand{\rosterrow}[6]{{\teamstrong\color{sea}#1}&
+  {\teamface #2}&{\teamface #3}&{\teamface #4}&
+  {\teamdigits #5}&{\teamdigits #6}\\\hline}
+\newcommand{\roster}{%
+  \begingroup\color{bodyink}
+  \setlength{\tabcolsep}{0pt}
+  \setlength{\arrayrulewidth}{0.38pt}
+  \setlength{\rosterspan}{\dimexpr\linewidth-7\arrayrulewidth\relax}
+  \arrayrulecolor{grid}
+  \renewcommand{\arraystretch}{1.43}%
+  \noindent\begin{tabular}{|c|c|c|c|c|c|}
+    \hline
+    \rowcolor{pale}
+    \teamheader{.109}{} & \teamheader{.128}{姓名} &
+    \teamheader{.215}{所在学院} & \teamheader{.179}{班级} &
+    \teamheader{.174}{学号} & \teamheader{.195}{联系方式}\\\hline
+    \tableinput{team.tex}
+  \end{tabular}\par
+  \endgroup\vspace{8pt}%
+}
+
+% Running furniture and searchable navigation.
+\fancyhead[L]{{\color{ink}\runbold CAMPUS DRAINAGE}}
+\fancyhead[R]{{\color{slate}\runface Flood mitigation for a sunken plaza}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sea}\rule{.135\headwidth}{1.2pt}%
+  \color{hairline}\rule{.865\headwidth}{.55pt}\hss}}
+\fancyfoot[L]{{\footface\color{slate}MATHEMATICAL MODELING\quad
+  \textcolor{sea}{/}\quad DESIGN STUDY}}
+\fancyfoot[R]{{\pagenumberface\color{sea}\thepage\hspace{.55em}%
+  \textcolor{grid}{/}\hspace{.55em}\textcolor{slate}{\pageref*{lastpaperpage}}}}
+\renewcommand{\footrulewidth}{0.45pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{hairline}\rule{\headwidth}{.45pt}\hss}}
+\newcounter{papersection}
+\renewcommand{\heading}[2]{%
+  \stepcounter{papersection}\pdfbookmark[1]{#2}{part\arabic{papersection}}%
+  {\labelface\color{sea}#1\par}\nopagebreak
+  {\ifnum\value{papersection}=1\summaryface\else\displayface\fi
+    \color{ink}\setlength{\baselineskip}{21pt}#2\par}\nopagebreak
+  \ifnum\value{papersection}=1\vspace{1.5pt}\else\vspace{5pt}\fi}
+\renewcommand{\sub}[1]{\par\addvspace{9pt}{\subface\color{ink}#1\par}\nopagebreak}
+\renewcommand{\captionline}[2]{\note{{\color{sea}\figureface Figure #1.}\enspace #2}}
+\newsavebox{\calloutbox}
+\renewcommand{\panel}[1]{\par\smallskip
+  \begingroup\setlength{\fboxsep}{9pt}%
+  \sbox{\calloutbox}{\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep-2.5pt\relax}{\color{ink}#1}}}%
+  \noindent{\color{sea}\rule[-\dp\calloutbox]{2.5pt}{\dimexpr\ht\calloutbox+\dp\calloutbox\relax}}%
+  \usebox{\calloutbox}\par\endgroup}
+\newcommand{\columnlabel}[1]{{\tableface\color{ink}#1}}
+\renewcommand{\good}{{\color{sea}\tableface Pass}}
+\renewcommand{\bad}{{\color{rust}\tableface Fail}}
+\setlength{\heavyrulewidth}{.75pt}
+\setlength{\lightrulewidth}{.38pt}
+\AtBeginDocument{\arrayrulecolor{slate}}
+\newcommand{\tableunit}[1]{{\small\sffamily\color{slate}(#1)}}
