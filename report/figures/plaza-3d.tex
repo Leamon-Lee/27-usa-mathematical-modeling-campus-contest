@@ -1,0 +1,66 @@
+% Compile with XeLaTeX. All coordinates in metres.
+\documentclass[tikz,border=3pt]{standalone}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{navy}{HTML}{173750}
+\definecolor{edge}{HTML}{587788}
+\definecolor{pool}{HTML}{007C86}
+\definecolor{pump}{HTML}{A44825}
+\begin{document}
+\begin{tikzpicture}[x={(.235cm,-.026cm)},y={(.102cm,.068cm)},z={(0cm,1.8cm)},
+ font=\large,text=navy,line join=round,line cap=round,
+ dim/.style={navy,line width=.45pt,{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}},
+ guide/.style={edge,thin},flow/.style={line width=1.25pt,-{Stealth[length=2.5mm]}}]
+% Illustrative 100 x 100 m footprint, plaza rim 48 x 28 m.
+\begin{scope}[shift={(-10.15cm,.42cm)},x={(.051cm,-.009cm)},y={(.024cm,.030cm)}]
+\fill[edge!42] (0,0)--(100,0)--(100,100)--([yshift=-3mm]100,100)--([yshift=-3mm]100,0)--([yshift=-3mm]0,0)--cycle;
+\fill[edge!68] (100,0)--(100,100)--([yshift=-3mm]100,100)--([yshift=-3mm]100,0)--cycle;
+\draw[navy,thick,fill=pool!9] (0,0)--(100,0)--(100,100)--(0,100)--cycle;
+\foreach \v in {10,20,...,90}{
+\draw[pool!21,very thin] (\v,0)--(\v,100) (0,\v)--(100,\v);}
+\draw[navy,thick,fill=edge!55] (26,36)--(74,36)--(74,64)--(26,64)--cycle;
+\draw[pool,fill=pool!35] (28,37)--(72,37)--(72,57)--(28,57)--cycle;
+\foreach \x/\y/\u/\v in {8/50/23/50,92/50/77/50,50/91/50/68,50/9/50/32,15/85/30/68,85/85/70/68,15/15/30/32,85/15/70/32}
+\draw[flow,pool] (\x,\y)--(\u,\v);
+\node[rotate=-10] at (50,48) {Plaza};
+\node[above,font=\large\bfseries] at (26,117) {Catchment $10\,000\ \mathrm{m^2}$};
+\node[below,pool] at (70,-29) {Total runoff $I(t)$};
+\end{scope}
+\foreach \name/\depth in {b/0,w/.45,r/.8}{
+ \pgfmathsetmacro{\d}{5*\depth}
+ \coordinate (\name A) at (-\d,-\d,\depth);
+ \coordinate (\name B) at ({40+\d},-\d,\depth);
+ \coordinate (\name C) at ({40+\d},{20+\d},\depth);
+ \coordinate (\name D) at (-\d,{20+\d},\depth);
+}
+\draw[guide,fill=edge!30] (rA)--(rD)--(bD)--(bA)--cycle;
+\draw[guide,fill=edge!18] (rD)--(rC)--(bC)--(bD)--cycle;
+\draw[guide,fill=edge!10] (rC)--(rB)--(bB)--(bC)--cycle;
+\fill[pool!22] (wA)--(wB)--(wC)--(wD)--cycle;
+\fill[pool!43] (wA)--(wB)--(bB)--(bA)--cycle;
+\fill[pool!55] (wB)--(wC)--(bC)--(bB)--cycle;
+\draw[edge,densely dashed] (bA)--(bD)--(bC)--(bB);
+\draw[pool,line width=.8pt] (wA)--(wB)--(wC)--(wD)--cycle;
+\draw[guide] (rA)--(bA)--(bB)--(rB);
+\draw[navy,thick] (rA)--(rD)--(rC)--(rB);
+\draw[edge,dashed] (rA)--(rB);
+\draw[dim] (6,0,0)--node[right=2pt,yshift=-2pt] {$h(t)$} (6,0,.45);
+\node at (23,15,.45) {$A(h)$};
+\node at (22,-1,.225) {$V(h)$};
+\draw[guide] (bA)--(0,0,-.42) (bB)--(40,0,-.42);
+\draw[dim] (0,0,-.31)--node[fill=white,sloped,inner sep=1pt]{40 m} (40,0,-.31);
+\draw[guide] (bB)--(45,0,0) (bC)--(45,20,0);
+\draw[dim] (44.6,0,0)--node[fill=white,sloped,inner sep=1pt]{20 m} (44.6,20,0);
+\coordinate (foot) at (-4,-4,0);
+\coordinate (height) at ([xshift=-4mm]rA);
+\draw[guide] (rA)--(height) (-4,-4,0)--(height |- foot);
+\draw[dim] (height)--node[left]{0.80 m} (height |- foot);
+\draw[flow,pool] (11,22,1.25)--(11,14,.48);
+\node[above,pool] at (11,22,1.25) {Runoff $I(t)$};
+\draw[guide] (28,23,.60)--++(0,0,.55) node[above]{Slope 1V : 5H};
+\fill[navy] (28,23,.60) circle (1.1pt);
+\draw[flow,navy] (40,0,0)--++(13,0,-.27) node[right]{$G(h)$};
+\fill[navy] (40,0,0) circle (2pt) node[above left=0pt] {$a$};
+\draw[flow,pump] (38,15,0)--++(0,0,.99)--++(15,0,0) node[right]{$sP$};
+\fill[pump] (38,15,0) circle (2pt);
+\end{tikzpicture}
+\end{document}

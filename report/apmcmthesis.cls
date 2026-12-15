@@ -363,71 +363,20 @@ canceled qualification awards.)
 	\begin{center}
 		% 设置行高
 		\renewcommand{\arraystretch}{1.6}
-		\setlength{\tabcolsep}{1pt} % 进一步减小内边距，挤出空间
+		\small\setlength{\tabcolsep}{4pt} % 进一步减小内边距，挤出空间
 		
 		% 【关键修改1】将边框线颜色设为表头蓝，解决中间断线/白线问题
 		\arrayrulecolor{black}
 		
 		\noindent
-		% 【关键修改2】重新分配列宽 (X列总和必须等于4)
-		% 第2列(姓名): 0.7倍宽 (变窄)
-		% 第3列(学号): 1.0倍宽
-		% 第4列(班级): 1.3倍宽 (变宽，确保不换行)
-		% 第5列(电话): 1.0倍宽
-		\begin{tabularx}{\textwidth}{|Y|
-				>{\hsize=0.7\hsize\centering\arraybackslash}X|
-				>{\hsize=1.0\hsize\centering\arraybackslash}X|
-				>{\hsize=1.3\hsize\centering\arraybackslash}X|
-				>{\hsize=1.0\hsize\centering\arraybackslash}X|
-				Y|}
-			\hline
-			% --- 表头行 ---
-			\rowcolor{headblue}
-			\multicolumn{1}{|c|}{\cellcolor{headblue}} & 
-			\textcolor{white}{\textbf{姓名}} & 
-			\textcolor{white}{\textbf{学号}} & 
-			\textcolor{white}{\textbf{班级}} & 
-			\textcolor{white}{\textbf{联系方式}} & 
-			\textcolor{white}{\textbf{指导教师}} \\ 
-			\hline
-			
-			% --- 第一行：队员一 ---
-			\rowcolor{rowblue}
-			\makecell[c]{队员一} & 
-			李京儒 & 
-			2422441049 & 
-			G24 软件工程 & 
-			17372204857 & 
-			% 占位背景色
-			\cellcolor{rowblue} \\ 
-			
-			\hhline{|-----|~|} 
-			
-			% --- 第二行：队员二 ---
-			\rowcolor{white}
-			队员二 & 
-			高雪玲 & 
-			2412001199 & 
-			% 这里的班级现在应该会显示在一行了
-			24 软件工程 7 班 & 
-			17714350683 & 
-			% 保持蓝色背景
-			\cellcolor{rowblue} \\ 
-			\hhline{|-----|~|}
-			
-			% --- 第三行：队员三 ---
-			\rowcolor{rowblue}
-			队员三 & 
-			许刘洋 & 
-			2412001227 & 
-			% 这里的班级现在应该会显示在一行了
-			24 软件工程 7 班 & 
-			16605228895 & 
-			% 向上合并，确保文字浮于图层上方
-			\multirow{-3}{*}{\makecell[c]{闫芳}} \\ 
-			\hline
-			
-		\end{tabularx}
+		\begin{tabularx}{\textwidth}{|c|c|Y|Y|c|c|}
+\hline
+\rowcolor{headblue}
+ & \textcolor{white}{\textbf{姓名}} & \textcolor{white}{\textbf{所在学院}} &
+ \textcolor{white}{\textbf{班级}} & \textcolor{white}{\textbf{学号}} &
+ \textcolor{white}{\textbf{联系方式}}\\\hline
+\tableinput{team.tex}
+\end{tabularx}
 	\end{center}
 	
 	% 恢复边框颜色为黑色（以免影响后面正文的表格）
