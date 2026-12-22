@@ -1,9 +1,14 @@
 # Flood mitigation for a sunken campus plaza
 
-In the repository, the three submission files are in `submission/` — the English report, the completed
-workbook and a reproducible code archive. The archive includes all three original
-input spreadsheets and the blank results template. Extract it before running.
-The code archive contains the source and inputs only. The report PDF and completed workbook are supplied separately. Older template examples in the repository are unused.
+The three submission files are in `submission/`.
+
+- `main.pdf` is the 12-page English report, identical to `report/main.pdf`.
+- `result.xlsx` contains the completed results template.
+- `code.zip` contains the Python code, three input spreadsheets, blank template,
+  LaTeX sources, team information, tables and figures. Extract it before use.
+
+The report can be compiled directly from the extracted archive. To recompute
+the numerical results and regenerate the analytical plots, follow the steps below.
 
 ## Reproduce the analysis
 
@@ -38,28 +43,36 @@ Do not use Python's -O flag as it disables validation assertions.
 
 | Figure | File stem | Content |
 | --- | --- | --- |
-| 1 | overview | Maximum depth by condition for both designs |
-| 2 | section | Geometry across the 20 m base |
-| 3 | gravity | Discharge at four openings and the fixed pipe capacity |
-| 4 | threshold | Last seconds before the late storm stops with Pump II |
-| 5 | existing | Rainfall, depth and time above 150 mm |
-| 6 | cumulative | Runoff and gravity discharge through minute 80 |
-| 7 | baseline | Pump II operating intervals and depth |
-| 8 | burst | Storage shortfall during the ten-minute burst |
-| 9 | envelope | Peak over 15 tests for every Pump V opening |
-| 10 | timing | Last restart before the late burst |
+| 1 | plaza-3d | Total catchment and enlarged plaza cutaway |
+| 2 | existing | Rainfall, depth and time above 150 mm |
+| 3 | cumulative | Runoff and gravity discharge through minute 80 |
+| 4 | baseline | Pump II operating intervals and depth |
+| 5 | burst | Storage shortfall during the ten-minute burst |
+| 6 | envelope | Peak over 15 tests for every Pump V opening |
+| 7 | timing | Last restart before the late burst |
+
+The Python scripts also generate four supplementary plots (`overview`, `section`,
+`gravity` and `threshold`). Figure 1 is a separate TikZ illustration. Its PDF
+is included. To rebuild it, run `xelatex -no-shell-escape plaza-3d.tex` from
+`report/figures/` with the standalone class and TikZ installed.
 
 The tested run used Python 3.14, NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2 and openpyxl 3.1.5. No internet access is needed once dependencies are installed.
 
 ## Compile the report
 
-The complete LaTeX source is included. Run from the project root after regenerating the figures and tables.
+Use XeLaTeX with Times New Roman and Chinese font support. The included
+`apmcmthesis.cls` loads `apmcmthesis.cfg` and reads `team.tex`. Use a full
+TeX Live installation with Chinese language support or a MiKTeX installation
+with the required packages, including `ctex`, `xeCJK`, `zhnumber` and `float`.
+
+From the repository root or the extracted archive root, run
 
 ```sh
 cd report
-xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex
+latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-The output is `report/main.pdf`. The article uses geometry, amsmath, booktabs,
-graphicx, xcolor and fancyhdr. Construction costs are in CNY. All data and
-physical assumptions come from the supplied contest statement and attachments.
+Without latexmk, run `xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex`
+in the same directory three times to resolve the contents, bookmarks and final page number.
+Check the log for unresolved references. The output is `report/main.pdf`.
+After any revision, refresh both the submission PDF and the source archive.
