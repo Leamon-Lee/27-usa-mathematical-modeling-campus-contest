@@ -15,10 +15,10 @@ OUT = ROOT / "report" / "figures"
 PNG = ROOT / "results" / "figures"
 OUT.mkdir(exist_ok=True, parents=True)
 PNG.mkdir(exist_ok=True, parents=True)
-ink, muted, rule = "#122f46", "#496478", "#d4e1e7"
-navy, teal, blue, amber, red = "#2b4e77", "#007b70", "#4156ad", "#b95413", "#ac3540"
-mint, sky = "#e7f5f1", "#eaf1f8"
-blue, amber, teal = "#0067A5", "#BA5600", "#007769"
+ink, muted, rule = "#202328", "#42474B", "#dce1e3"
+navy, red = "#254461", "#AB3445"
+mint, sky = "#E1F2EC", "#E8F1F8"
+blue, amber, teal = "#2768A5", "#CB6519", "#008476"
 storms = [blue, amber, teal]
 threshold = "#42474B"
 width = 8.0
@@ -228,257 +228,278 @@ def section():
 
 
 def hydrographs(existing):
-    fig = canvas(3.65 if existing else 2.92)
-    stop, top = (240, 525) if existing else (120, 171)
-    a, p = (25, 0) if existing else (77, 2)
+    fig = canvas(3.55 if existing else 2.95)
+    end = 240 if existing else 120
     for j, col in enumerate(storms):
-        left = 0.084 + j * 0.31
-        w = 0.266
-        # Use the same time scale for rainfall, water and the state strip.
-        events = []
+        left = 0.085 + 0.309 * j
+        w = 0.27
+        ev = []
         peak, first, duration, _, series, runtime = solve(
-            a, p, 0, j, step=6, full=True, events=events
+            25 if existing else 77,
+            0 if existing else 2,
+            0,
+            j,
+            step=6,
+            full=True,
+            events=ev,
         )
-        x, y = np.array(series).T
+        t, y = np.array(series).T
         y *= 1000
-        label(fig, left, 0.948, f"({chr(97+j)}) {patterns[j]}", col, 11.3, "left", "bold")
-        label(fig, left + w, 0.948, f"{1000 * peak:.3f} mm", ink, 9.7, "right")
+        label(fig, left - 0.02, 0.94, chr(97 + j), ink, 13, weight="bold")
+        label(fig, left + 0.008, 0.94, patterns[j], ink, 11, weight="bold")
+        label(fig, left + w, 0.94, f"{peak*1000:.3f} mm", ink, 10, "right")
         if existing:
-            sub = fig.add_axes([left, 0.731, w, 0.126], xlim=(0, stop), ylim=(0, 148))
-            sub.set(yticks=[0, 140] if not j else [], xticks=[])
-            sub.bar(
-                [row[0] for row in rain],
-                [row[j + 2] for row in rain],
-                width=9.25,
+            bars = fig.add_axes([left, 0.725, w, 0.14], xlim=(0, end), ylim=(148, 0))
+            bars.bar(
+                [r[0] for r in rain],
+                [r[2 + j] for r in rain],
+                width=10,
                 align="edge",
                 color=col,
+                ec="white",
+                lw=0.5,
             )
-            sub.axhline(0, color=rule, lw=1.5)
+            bars.set(xticks=[], yticks=[0, 140] if j == 0 else [])
+            bars.axhline(0, color=ink, lw=0.8)
             if not j:
-                sub.set_ylabel("mm/h", fontsize=9, labelpad=2)
-            burst = max(rain, key=lambda row: row[j + 2])
-            sub.text(
-                158,
-                70,
-                f"Peak rain\n{burst[0]}–{burst[1]} min",
-                va="center",
-                color=muted,
-                fontsize=8.8,
-                ha="center",
-            )
-        base = 0.272 if existing else 0.32
-        ax = fig.add_axes([left, base, w, 0.417 if existing else 0.52])
+                bars.set_ylabel("mm/h", fontsize=10)
+        ax = fig.add_axes(
+            [left, 0.26, w, 0.42 if existing else 0.505],
+            xlim=(0, end),
+            ylim=(0, 520 if existing else 168),
+        )
         horizontal(ax)
         ax.set(
-            xlim=(0, stop),
-            ylim=(0, top),
-            xticks=[],
-            yticks=[0, 150, 300, 450] if existing else [0, 20, 60, 100, 150],
+            xticks=[], yticks=[0, 150, 300, 450] if existing else [0, 20, 60, 100, 150]
         )
         if j:
             ax.tick_params(labelleft=False)
         else:
-            ax.set_ylabel("Depth (mm)", labelpad=2, fontsize=9.8)
+            ax.set_ylabel("Depth (mm)", fontsize=10)
+        limit(ax, 150)
+        if not existing:
+            label(
+                fig,
+                left + w,
+                0.853,
+                f"Margin {150-peak*1000:.3f} mm",
+                muted,
+                9.5,
+                "right",
+            )
         if existing:
             ax.fill_between(
-                x,
-                150,
-                y,
-                where=(y >= 150),
-                color=col,
-                alpha=0.135,
-                interpolate=True,
-                lw=0,
+                t, 150, y, where=y >= 150, fc=col, alpha=0.12, interpolate=True, lw=0
             )
-            ax.axvline(120, color=muted, ls=(0, (2, 2)), lw=1)
-            ax.plot(
-                120,
-                y[np.flatnonzero(x == 120)[0]],
-                marker="o",
-                ms=5,
-                mfc="white",
-                mec=col,
-                mew=1.4,
-                zorder=4,
-            )
+            ax.plot(120, np.interp(120, t, y), "o", mfc="white", mec=col, zorder=5)
         else:
-            ax.axhspan(20, 60, color="#eaf1f5", lw=0, zorder=-2)
-        limit(ax, 150)
-        ax.plot(x, y, color=col, lw=2.05, zorder=3)
-        ax.plot(
-            first,
-            1000 * peak,
-            marker="o",
-            color=col,
-            mec="white",
-            ms=6.8,
-            mew=1.1,
-            zorder=4,
-        )
-        lift = 0.19 if existing else 0.221
-        track = fig.add_axes(
-            [left, lift, w, 0.05 if existing else 0.056], xlim=(0, stop), ylim=(0, 1)
-        )
-        track.set(yticks=[], xticks=np.linspace(0, stop, 5))
-        track.tick_params(labelsize=9.3, pad=3)
-        track.axhspan(0.23, 0.77, color="#e0e9ef", lw=0)
+            for depth in [20, 60]:
+                ax.axhline(depth, ls=":", color=muted, lw=0.85)
+        ax.plot(t, y, color=col, lw=1.85)
+        ax.plot(first, peak * 1000, "o", color=col, ms=5, zorder=4)
+        track = fig.add_axes([left, 0.197, w, 0.046], xlim=(0, end), ylim=(0, 1))
+        track.set(yticks=[], xticks=np.linspace(0, end, 5))
+        track.set_facecolor("#eef0f2")
         if not j:
             track.text(
                 -0.06,
                 0.5,
-                ">150" if existing else "On",
-                transform=track.transAxes,
-                color=muted,
+                ">150" if existing else "Pump",
                 ha="right",
                 va="center",
-                fontsize=9.3,
-                weight="bold",
+                transform=track.transAxes,
+                fontsize=9,
             )
-        starts = [t for t, e in events if e == ("above" if existing else "start")]
-        ends = [t for t, e in events if e == ("below" if existing else "stop")]
-        assert len(starts) == len(ends)
-        assert isclose(
+        starts = [x for x, e in ev if e == ("above" if existing else "start")]
+        ends = [x for x, e in ev if e == ("below" if existing else "stop")]
+        assert len(starts) == len(ends) and isclose(
             sum(b - a for a, b in zip(starts, ends)),
             duration if existing else runtime,
             abs_tol=1e-7,
         )
-        for start, end in zip(starts, ends):
-            track.add_patch(Rectangle((start, 0.19), end - start, 0.62, fc=col, lw=0))
-    label(fig, 0.525, 0.067, "Minutes from rainfall onset", muted, 9.8, "center")
+        for a, b in zip(starts, ends):
+            track.axvspan(a, b, color=col, lw=0)
+    label(fig, 0.52, 0.042, "Time from rainfall onset (min)", muted, 10, "center")
     save(fig, "existing" if existing else "baseline")
 
 
 def burst():
-    fig = canvas(1.34)
+    fig = canvas(1.95)
     _, m, C, beta = conditions[-1]
     supply = 600 * m * C * max(r[2] for r in rain) / 360
-    pieces = [V(0.15), 600 * pumps[2][1], 600 * beta * 0.08]
-    pieces.append(supply - sum(pieces))
-    ax = fig.add_axes([0.009, 0.408, 0.982, 0.327], xlim=(0, supply), ylim=(0, 1))
-    ax.axis("off")
-    label(fig, 0.009, 0.895, "Water arriving in 10 minutes", ink, 10, "left", "bold")
-    label(fig, 0.989, 0.895, f"{supply:.1f} m³", ink, 10, "right", "bold")
-    left = 0
-    for volume, col, txt, tx in zip(
-        pieces,
-        [navy, teal, "#56768c", red],
-        ["Available storage", "Pump II", "Gravity", "Excess"],
-        [0.255, 0.638, 0.818, 0.95],
-    ):
-        ax.add_patch(Rectangle((left, 0), volume, 1, fc=col, ec="white", lw=1))
-        ax.text(
-            left + volume / 2,
-            0.5,
-            f"{volume:.2f}",
-            ha="center",
-            va="center",
-            color="white",
-            weight="bold",
-            fontsize=9.6,
+    levels = [supply, supply - 600 * pumps[2][1]]
+    levels.extend(
+        [levels[-1] - 600 * beta * 0.08, levels[-1] - 600 * beta * 0.08 - V(0.15)]
+    )
+    assert np.allclose(levels, [252, 180, 146.4, 19.5375])
+    ax = fig.add_axes([0.092, 0.205, 0.897, 0.78], ylim=(0, 295), xlim=(-0.6, 4.6))
+    ax.set(
+        xticks=range(5),
+        xticklabels=["Inflow", "Pump II", "Gravity", "Safe storage", "Shortfall"],
+        yticks=[0, 100, 200],
+        ylabel="Volume (m³)",
+    )
+    horizontal(ax)
+    for i, (lo, hi) in enumerate(zip([0, *levels[1:], 0], [supply, *levels])):
+        ax.bar(
+            i, hi - lo, bottom=lo, width=0.66, color=[navy, blue, blue, teal, red][i]
         )
-        label(fig, tx, 0.207, txt, col, 9.8, "center", "bold")
-        left += volume
+        if i < 4:
+            ax.plot([i + 0.33, i + 0.67], [levels[i]] * 2, color=muted, lw=1, ls=":")
+        txt = ("−" if 0 < i < 4 else "") + f"{hi-lo:.{4 if i>=3 else 1}f}"
+        ax.text(
+            i,
+            hi + 8,
+            txt,
+            ha="center",
+            color=red if i == 4 else ink,
+            weight="bold",
+            fontsize=10.5,
+        )
     save(fig, "burst")
 
 
 def envelope():
-    fig = canvas(3.62)
-    ax = fig.add_axes([0.083, 0.185, 0.888, 0.684])
-    horizontal(ax)
+    fig = canvas(3.15)
     x = np.arange(25, 101)
     peaks = np.array([[solve(a, 5, *case)[0] * 1000 for case in cases] for a in x])
     worst = peaks.max(axis=1)
     assert np.all(peaks.argmax(axis=1) == np.where(x <= 70, 13, 14))
-    ax.set(
-        xlim=(24, 101),
-        ylim=(134, 168),
-        yticks=[135, 140, 145, 150, 155, 160, 165],
-        xticks=[25, 35, 45, 50, 60, 70, 75, 80, 90, 100],
-        ylabel="Worst peak (mm)",
-    )
-    ax.axhspan(134, 150, fc=mint, lw=0, zorder=-2)
-    limit(ax, 150)
-    for mask, col, marker in [(x <= 70, storms[1], "o"), (x > 70, storms[2], "D")]:
-        ax.scatter(
-            x[mask],
-            worst[mask],
-            s=14,
-            c=col,
-            edgecolors="none",
-            marker=marker,
-            zorder=4,
-        )
-    for n, txt, xy in [
-        (50, "Least cost\n149.797 mm", (36, 141.1)),
-        (70, "Lowest peak\n138.747 mm", (52, 136.9)),
-        (76, "75–77 exceed\nthe limit", (82, 160.5)),
-    ]:
-        z = worst[n - 25]
-        col = red if n == 76 else ink
-        ax.plot(n, z, marker="o", ms=8, mew=1.45, mfc="white", mec=col, zorder=5)
-        ax.annotate(
-            txt,
-            (n, z),
-            xy,
-            ha="left",
-            va="center",
-            color=col,
-            fontsize=9.3,
+    for i, (left, w, xlim, ylim) in enumerate(
+        [(0.092, 0.495, (23, 102), (134, 167)), (0.68, 0.3, (73.5, 78.5), (146, 154))]
+    ):
+        ax = fig.add_axes([left, 0.225, w, 0.62], xlim=xlim, ylim=ylim)
+        horizontal(ax)
+        limit(ax, 150)
+        ax.set_xticks([25, 40, 50, 60, 70, 80, 100] if not i else range(74, 79))
+        label(fig, left - 0.045, 0.94, chr(97 + i), ink, 13, weight="bold")
+        label(
+            fig,
+            left,
+            0.94,
+            "All openings" if not i else "Near the limit",
+            ink,
+            11,
             weight="bold",
-            bbox={"fc": "white" if n == 76 else mint, "ec": "none", "pad": 1.1},
-            arrowprops={"arrowstyle": "-", "lw": 1.1, "color": col, "shrinkB": 4},
         )
-    ax.text(99.6, 151.1, "150 mm limit", ha="right", color=threshold, fontsize=9.4)
-    label(fig, 0.082, 0.954, "Storm setting the peak", ink, 10.4, weight="bold")
-    for pos, name, col, mark in [
-        (0.474, "Combined / mid", storms[1], "o"),
-        (0.754, "Combined / late", storms[2], "D"),
-    ]:
-        fig.add_artist(
-            Line2D(
-                [pos - 0.024],
-                [0.954],
-                transform=fig.transFigure,
+        if not i:
+            ax.set_ylabel("Peak depth (mm)")
+            ax.axvspan(74, 78, color=sky, zorder=-2)
+            for a, txt, xy in [
+                (50, "Least cost", (29, 143)),
+                (70, "Minimum", (47, 136)),
+            ]:
+                ax.annotate(
+                    txt,
+                    (a, worst[a - 25]),
+                    xy,
+                    fontsize=10,
+                    arrowprops=dict(arrowstyle="-", color=ink),
+                )
+        for mask, c, mark in [(x <= 70, amber, "o"), (x > 70, teal, "D")]:
+            ax.scatter(
+                x[mask],
+                worst[mask],
+                s=15 if not i else 38,
                 marker=mark,
-                ms=6.4,
-                color=col,
+                c=c,
                 lw=0,
+                zorder=3,
             )
-        )
-        label(fig, pos, 0.954, name, col, 10.1, weight="bold")
-    label(fig, 0.51, 0.059, "Effective opening area  ($10^{-3}$ m²)", muted, 10, "center")
+        if i:
+            for a in range(74, 79):
+                h = worst[a - 25]
+                ax.text(
+                    a,
+                    h + (0.48 if h > 150 else -0.78),
+                    f"{h:.2f}",
+                    fontsize=8.6,
+                    ha="center",
+                    color=red if h > 150 else ink,
+                )
+    label(
+        fig, 0.52, 0.056, "Effective opening area  ($10^{-3}$ m²)", ink, 10.5, "center"
+    )
     save(fig, "envelope")
 
 
 def timing():
-    # Both panels use the same time and depth scales for the combined late storm.
-    fig = canvas(2.72)
-    for j, n in enumerate((74, 76)):
-        left = 0.085 + j * 0.474
-        events = []
-        peak, first, _, _, series, _ = solve(n, 5, 4, 2, step=2, full=True, events=events)
-        t, h = np.array(series).T
-        restart = max(x for x, event in events if event == "start" and x < 70)
-        onset = 1000 * np.interp(70, t, h)
-        assert isclose(first, 80)
-        col = storms[2]
-        label(fig, left, .94, f"({chr(97+j)})  {n/1000:.3f} m²", ink, 11.5, weight="bold")
-        label(fig, left+.41, .94, f"Restart {restart:.3f} min", col, 11, "right", "bold")
-        ax = fig.add_axes([left, .235, .41, .60], xlim=(60, 81), ylim=(0, 174))
+    fig = canvas(3.45)
+    for i, (left, w, xlim, ylim) in enumerate(
+        [(0.09, 0.436, (64, 70.12), (15, 68)), (0.635, 0.34, (78, 80.06), (126, 157))]
+    ):
+        ax = fig.add_axes([left, 0.195, w, 0.505], xlim=xlim, ylim=ylim)
         horizontal(ax)
-        ax.set(xticks=[60, 65, 70, 75, 80], yticks=[0, 60, 100, 150])
-        if not j:
-            ax.set_ylabel("Depth (mm)", labelpad=1)
-        ax.axvspan(70, 80, color=sky, zorder=-2)
-        limit(ax, 150)
-        ax.plot(t, h*1000, color=col, lw=2)
-        ax.plot(restart, 60, "o", color=ink, ms=6, zorder=5)
-        ax.plot(first, peak*1000, "D", color=ink, ms=5)
-        ax.annotate(f"{peak*1000:.3f} mm", (first, peak*1000), (60.3, 124),
-                    fontsize=10.5, weight="bold", arrowprops=dict(arrowstyle="-", color=ink))
-        ax.annotate(f"{onset:.3f} mm", (70, onset), (80.6, 19), ha="right",
-                    fontsize=10.5, arrowprops=dict(arrowstyle="-", color=ink))
-    label(fig, .52, .055, "Minutes from rainfall onset", muted, 10.5, "center")
+        label(fig, left - 0.05, 0.95, chr(97 + i), ink, 13, weight="bold")
+        label(
+            fig,
+            left,
+            0.95,
+            (
+                "Area       Restart        At 70 min"
+                if not i
+                else "Area        Peak at 80 min"
+            ),
+            ink,
+            11,
+            weight="bold",
+        )
+        ax.set_xticks([64, 66, 68, 70] if not i else [78, 79, 80])
+        if i:
+            limit(ax, 150)
+        else:
+            ax.set_ylabel("Depth (mm)")
+        for j, (n, col, ls, m) in enumerate(
+            [(74, blue, "-", "o"), (76, amber, "--", "s")]
+        ):
+            events = []
+            peak, first, _, _, series, _ = solve(
+                n, 5, 4, 2, step=2, full=True, events=events
+            )
+            t, h = np.array(series).T
+            restart = max(x for x, e in events if e == "start" and x < 70)
+            onset = np.interp(70, t, h) * 1000
+            assert isclose(first, 80)
+            ax.plot(t, h * 1000, ls, color=col, lw=1.9)
+            ax.plot(
+                first if i else restart, peak * 1000 if i else 60, m, color=col, ms=5
+            )
+            fig.add_artist(
+                Line2D(
+                    [left - 0.033, left - 0.012],
+                    [0.862 - 0.075 * j] * 2,
+                    transform=fig.transFigure,
+                    color=col,
+                    ls=ls,
+                    marker=m,
+                    markevery=[0],
+                    ms=4,
+                    lw=1.4,
+                )
+            )
+            if not i:
+                label(
+                    fig,
+                    0.09,
+                    0.862 - 0.075 * j,
+                    f"{n/1000:.3f} m²    {restart:.3f} min    {onset:.3f} mm",
+                    col,
+                    10.4,
+                    weight="bold",
+                )
+                if 70 - restart > 0.05:
+                    ax.plot(70, onset, m, ms=4, mfc="white", mec=col)
+            else:
+                label(
+                    fig,
+                    0.635,
+                    0.862 - 0.075 * j,
+                    f"{n/1000:.3f} m²    {peak*1000:.3f} mm",
+                    col,
+                    10.4,
+                    weight="bold",
+                )
+    label(fig, 0.52, 0.055, "Time from rainfall onset (min)", ink, 10.5, "center")
     save(fig, "timing")
 
 
