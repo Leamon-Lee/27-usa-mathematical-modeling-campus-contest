@@ -43,7 +43,7 @@ For the three baseline storms, the least expensive compliant design combines a 0
 
 We evaluated all 456 designs under fifteen combinations of storm timing and site conditions. Only Pump V can meet both limits across all tests. Its least expensive feasible opening measures 0.050 square metres, bringing construction cost to CNY 67,500. An independent time integration confirmed the classification of every case checked near the limits.
 
-The selected design leaves only 0.203 mm below the peak limit. For CNY 600 more, the university can secure at least 1 mm of clearance under both limits in the specified tests. Larger openings require individual checks because they can delay pump activation until the strongest rain begins.
+With Pump V, increasing the opening from 0.074 to 0.076 square metres delays the last restart by 2.37 minutes and raises the peak from 148.039 to 151.907 mm in the combined late storm. We therefore test every allowed opening. The least-cost design leaves 0.203 mm of peak clearance. Spending CNY 600 more secures at least 1 mm under both limits in all fifteen tests.
 
 \keywords{Stormwater storage \quad Pump control \quad Discrete optimization \quad Flood exposure}
 \end{abstract}
@@ -60,7 +60,7 @@ The selected design leaves only 0.203 mm below the peak limit. For CNY 600 more,
 Runoff collects in a sunken campus plaza when inflow exceeds drainage. The university requires a depth of at most 0.150 m throughout minutes 0--240 and at most 0.020 m at minute 120 [1].
 
 \subsection{Modelling approach}
-Storm timing affects both gravity flow and pump operation. We first track depth under the existing outlet, then use the same model to compare upgrade costs. Under changed conditions, we test whether rescheduling alone can work before sizing a new system.
+Chen et al. [2] found that the rainfall timing producing the most extensive flooding in Zhoukou depended on the return period. Here the three storms have equal totals and no assigned probabilities. We compare peak depth and exposure separately, then test whether a larger opening always helps when pump starts depend on depth.
 
 \section{Model Assumptions and Notation}
 
@@ -88,7 +88,7 @@ $s,\ K_p$ & Pump state (0 or 1) and installed pump cost & binary, CNY\\}
 \clearpage
 \section{Shared Drainage Model and Numerical Method}
 \subsection{Input data and units}
-Attachments 1--3 [1] supply rainfall intensities, pump capacities and costs, and four changes to baseline conditions. We combine each of the five conditions with three rainfall patterns. We convert interval lengths to seconds for integration and report times in minutes.
+Attachments 1--3 [1] give the storms, pump options and four changes. We test three storms under five conditions and integrate in seconds. EPA SWMM [3] supports storage nodes, orifice flow and depth-controlled pumps. The specified cap and fixed pump rates let us use one storage balance and locate each switch within a rainfall interval.
 \subsection{Geometry and water balance}
 Each wall extends horizontally by $5h$ at depth $h$. Integrating the resulting rectangular area from the dry base gives
 \begin{equation}
@@ -119,7 +119,7 @@ Split the integral at $h_c=(b/k)^2$. Above $h_c$ use $\Delta V/(r-b)$ for nonzer
  J_0=\frac1k\log\left|\frac{r-kx_0}{r-kx_1}\right|,\qquad
  J_n=\frac{rJ_{n-1}-(x_1^n-x_0^n)/n}{k}.
 \]
-For $r=0$ cancel $x$ before integration. At equilibrium hold the depth fixed. Otherwise advance to the next reachable switch or drying event, stopping earlier at a rain change or observation time. For an earlier stop solve $T(u)=\Delta t$ by bracketed root finding [2] with absolute tolerance $2\times10^{-15}$ m.
+For $r=0$ cancel $x$ before integration. At equilibrium hold the depth fixed. Otherwise advance to the next reachable switch or drying event, stopping earlier at a rain change or observation time. For an earlier stop solve $T(u)=\Delta t$ by bracketed root finding [4] with absolute tolerance $2\times10^{-15}$ m.
 
 On each segment the net flow is nonincreasing in depth and cannot change sign along a trajectory before equilibrium. Segment endpoints thus capture the peak. We retain the earliest occurrence and split at 0.150 m to sum only time strictly above the ceiling.
 
@@ -203,7 +203,7 @@ Allow any pumping schedule $u(t)$ using the installed equipment, including opera
  &\ge 600(0.420-0.056-0.120)=146.400\ \mathrm{m^3}.
 \end{align*}
 \chart[.91]{burst}{Water arriving in the strongest ten minutes, allocating both outlets their full rated flows and all available safe storage.}
-The lower bound exceeds $V(0.150)$ by $19.5375\ \mathrm{m^3}$. Starting with water in the plaza or restricting pumping when the basin is empty can only increase this bound or leave it unchanged. Each of the three storms therefore forces a breach, regardless of the schedule.
+Even an empty plaza lacks $19.5375\ \mathrm{m^3}$ of storage. This bound grants both outlets their maximum rates simultaneously. No start time can improve on that allowance. It rules out every schedule for the installed Pump II under the combined changes, including schedules that ignore the usual thresholds. A different pump or extra storage would change the bound.
 
 \clearpage
 \subsection{Pump capacity bounds under the prescribed switching rule}
@@ -264,20 +264,20 @@ The larger pump saves CNY 8,100 in civil works. The remaining CNY 33,900 premium
 \clearpage
 \section{Numerical Verification and Sensitivity Analysis}
 \subsection{Independent integration and water balance}
-We checked 339 design--storm pairs, including the existing system, the selected designs for all clearance targets and every case within 0.0005 m of either limit. A separate eighth-order Runge--Kutta solver (DOP853) [2] integrated depth and cumulative outflow directly in time. We restarted it at rain changes, switches and drying, with relative tolerance $2\times10^{-12}$.
+We independently integrated depth and outflow with DOP853 [4] at relative tolerance $2\times10^{-12}$, restarting at rain changes, switches and drying. The 339 cases include the original system, all margin winners and every case within 0.0005 m of either limit.
 
 \dataTable{Upper bounds on differences and mass residuals at two step caps}{rrrr}
 {Step cap (s) & Depth (m) & Volume residual ($\mathrm{m^3}$) & Duration (min)}
 {90 & $5.0\times10^{-12}$ & $4.9\times10^{-12}$ & $5.7\times10^{-11}$\\
 30 & $3.3\times10^{-11}$ & $4.9\times10^{-12}$ & $5.8\times10^{-11}$\\}
-Depth comparisons cover peaks and all seven observations. At interval and event endpoints we evaluated $\left|V+\int_0^t(G+sP)\,d\tau-\int_0^t I\,d\tau\right|$. Duration checks cover the original system. Both runs preserved every tested pass decision and all six-decimal depths. The largest depth difference is far smaller than the baseline clearance of about $0.000075$ m.
+We compared peaks and seven samples, checked $|V+\int_0^t(G+sP-I)\,d\tau|$ at each event and interval end, and verified exposure times for the existing system. Both step caps preserved all decisions and six-decimal depths.
 
 \subsection{Sensitivity to opening area and pump restart timing}
 \chart[.76]{envelope}{Pump V peaks. The combined late storm takes over at 0.071 square metres.}
-Both limits hold for $a=0.050$--$0.074$ and $0.078$--$0.100\ \mathrm{m^2}$ on the permitted grid. The three intervening openings fail. This gap explains why we evaluated every area.
+Between the feasible ranges $0.050$--$0.074$ and $0.078$--$0.100\ \mathrm{m^2}$, three openings fail. A search assuming monotone feasibility could miss the cheaper range.
 
-\chart[.69]{timing}{Final pump restarts before the strongest burst in the combined late storm.}
-At $0.074\ \mathrm{m^2}$ the pump restarts at minute 67.623092 and lowers the depth to 0.054193 m by minute 70. At $0.076\ \mathrm{m^2}$ it restarts at minute 69.997450, leaving 0.059993 m. The extra gravity flow cannot offset this initial difference. The respective peaks are 0.148039 and 0.151907 m.
+\chart[.80]{timing}{Pump V, combined late storm. Dots mark restarts. Depths are labelled at the burst onset (70 min) and peak (diamonds, 80 min).}
+Faster drainage delays the restart from minute 67.623092 to 69.997450. With almost no time to pump before minute 70, the wider outlet leaves an extra 5.800 mm of depth ($4.84\ \mathrm{m^3}$). Pump V runs throughout the burst in both cases. Extra gravity flow narrows the gap to 3.868 mm but cannot prevent a breach.
 
 \clearpage
 \section{Model Evaluation and Design Margins}
@@ -287,25 +287,26 @@ To separate the contest optimum from a more conservative purchasing decision, we
 \dataTable{Least-cost Pump V designs for progressively tighter limits}{rrrrrr}
 {$d$ (mm) & $a$ ($\mathrm{m^2}$) & Total (CNY) & Extra (CNY) & Peak (m) & At 120 min (m)}
 {\tableinput{tables/margins.tex}}
-The last two columns give separate maxima over all tests. For an extra CNY 600, the peak falls from 0.149797 to 0.148636 m. A budget of CNY 73,500 buys the smallest achievable worst peak, 0.138747 m. That leaves 11.253 mm under the original ceiling. No allowed design can provide 12 mm of clearance under both limits.
+The two maxima can occur in different storms. For CNY 600 more (0.89\%), peak clearance rises from 0.203 to 1.364 mm and recovery clearance from 9.679 to 10.857 mm. At CNY 73,500 the best attainable peak clearance is 11.253 mm.
 
 \subsection{Limitations and field measurements}
-The numerical checks test the solution of the specified equations. They cannot establish how accurately a real pump delivers its rated flow. The baseline design needs only another 0.605223 seconds of sustained peak rainfall to reach the ceiling in the late storm. A delay in starting the pump or a loss of effective opening area could materially change the result.
+Numerical agreement tests the equations. It does not establish installed flow rates. For scale, a one-second start delay at rated Pump V flow forgoes $0.240\ \mathrm{m^3}$ of pumping, compared with just $0.181\ \mathrm{m^3}$ of unused storage at the least-cost peak. This comparison is not a failure prediction. The delay can also change gravity flow and later switching.
 
-The fifteen storms have no assigned probabilities. Failure counts cannot estimate an annual flood probability. Measured start delays, discharge curves and local rainfall records would allow the university to test a broader set of conditions before procurement.
+Measure startup lag, discharge curves and local rainfall before procurement. The fifteen tests carry no probabilities and cannot estimate annual flood risk.
 
 \section{Conclusions and Recommendation}
-With the existing outlet, the late storm gives the highest peak and the early storm the longest exceedance. The cheapest baseline design (CNY 33,600) fails ten of twelve additional tests. Rescheduling alone cannot handle the combined changes.
+The late storm produces the deepest water, the early storm the longest exposure. Even continuous pumping leaves the baseline design short of storage under combined changes. With Pump V, a larger opening can delay restart enough to turn a pass into a failure.
 
 \textbf{Recommendation.} For all five conditions, Pump V with a 0.050-square-metre opening meets both limits at the lowest cost of CNY 67,500.
 
-We recommend spending CNY 600 more on a 0.052-square-metre opening for at least 1 mm of clearance under both limits in all fifteen tests. Verify flow, opening area and switching depths on site. Retest larger openings because delayed pump starts can raise the peak.
+For at least 1 mm of clearance under both limits, spend CNY 600 more on $0.052\ \mathrm{m^2}$. Check field performance and retest any larger opening under all three storms.
 
 \section*{References}
 \phantomsection\addcontentsline{toc}{section}{References}
-\begin{small}
-\noindent[1] Campus contest materials. \emph{Flood Mitigation for a Sunken Campus Plaza}. Problem statement and Attachments 1--3 (rainfall intervals, pump options and scenarios).
-
-\noindent[2] SciPy contributors. \emph{SciPy API Reference}. \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html}{\texttt{scipy.optimize.brentq}} and \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.DOP853.html}{\texttt{scipy.integrate.DOP853}}.
-\end{small}
+\begingroup\footnotesize\setlength{\parskip}{2pt}\setlength{\parindent}{0pt}
+[1] Campus contest. \emph{Flood Mitigation for a Sunken Campus Plaza}, statement and Attachments 1--3.\par
+[2] J. Chen, Y. Li and C. Zhang (2023). \href{https://doi.org/10.3390/ijerph20054245}{The Effect of Design Rainfall Patterns on Urban Flooding Based on the Chicago Method}. \emph{Int. J. Environ. Res. Public Health} 20(5), 4245.\par
+[3] U.S. EPA (2022). \href{https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf}{Storm Water Management Model User's Manual, Version 5.2}, Sec. 3.2 and Appendix B.\par
+[4] SciPy contributors. \emph{SciPy API Reference}, \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.brentq.html}{optimize.brentq} and \href{https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.DOP853.html}{integrate.DOP853}.\par
+\endgroup
 \end{document}

@@ -18,11 +18,15 @@ PNG.mkdir(exist_ok=True, parents=True)
 ink, muted, rule = "#122f46", "#496478", "#d4e1e7"
 navy, teal, blue, amber, red = "#2b4e77", "#007b70", "#4156ad", "#b95413", "#ac3540"
 mint, sky = "#e7f5f1", "#eaf1f8"
-storms = [teal, blue, amber]
+blue, amber, teal = "#0067A5", "#BA5600", "#007769"
+storms = [blue, amber, teal]
+threshold = "#42474B"
 width = 8.0
 plt.rcParams.update(
     {
-        "font.family": "DejaVu Sans",
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "legend.fontsize": 10,
         "font.size": 10.5,
         "text.color": ink,
         "axes.labelcolor": muted,
@@ -69,7 +73,7 @@ def rule_at(fig, y):
 
 
 def limit(ax, y):
-    ax.axhline(y, color=red, ls=(0, (4, 2.8)), lw=1.25, zorder=2.2)
+    ax.axhline(y, color=threshold, ls=(0, (4, 2.8)), lw=1.25, zorder=2.2)
 
 
 def horizontal(ax):
@@ -90,11 +94,11 @@ def overview():
     )
     ax.axvspan(50, 150, color=mint, lw=0)
     ax.grid(axis="x", color=rule, lw=0.7)
-    ax.axvline(150, color=red, lw=1.25, ls=(0, (4, 2)))
+    ax.axvline(150, color=threshold, lw=1.25, ls=(0, (4, 2)))
     ax.get_xticklabels()[2].set_color(red)
     label(fig, 0.008, 0.925, "Condition", weight="bold")
     label(fig, 0.252, 0.925, "Worst peak (mm)", weight="bold")
-    label(fig, 0.658, 0.925, "150 mm limit", red, 9.5, "right")
+    label(fig, 0.658, 0.925, "150 mm limit", threshold, 9.5, "right")
     rule_at(fig, 0.852)
     for x, model, col, mark in [
         (0.835, "Pump II", navy, "s"),
@@ -237,7 +241,7 @@ def hydrographs(existing):
         )
         x, y = np.array(series).T
         y *= 1000
-        label(fig, left, 0.948, patterns[j] + " storm", col, 11.3, "left", "bold")
+        label(fig, left, 0.948, f"({chr(97+j)}) {patterns[j]}", col, 11.3, "left", "bold")
         label(fig, left + w, 0.948, f"{1000 * peak:.3f} mm", ink, 9.7, "right")
         if existing:
             sub = fig.add_axes([left, 0.731, w, 0.126], xlim=(0, stop), ylim=(0, 148))
@@ -394,7 +398,7 @@ def envelope():
     )
     ax.axhspan(134, 150, fc=mint, lw=0, zorder=-2)
     limit(ax, 150)
-    for mask, col, marker in [(x <= 70, blue, "o"), (x > 70, amber, "D")]:
+    for mask, col, marker in [(x <= 70, storms[1], "o"), (x > 70, storms[2], "D")]:
         ax.scatter(
             x[mask],
             worst[mask],
@@ -424,11 +428,11 @@ def envelope():
             bbox={"fc": "white" if n == 76 else mint, "ec": "none", "pad": 1.1},
             arrowprops={"arrowstyle": "-", "lw": 1.1, "color": col, "shrinkB": 4},
         )
-    ax.text(99.6, 151.1, "150 mm limit", ha="right", color=red, fontsize=9.4)
+    ax.text(99.6, 151.1, "150 mm limit", ha="right", color=threshold, fontsize=9.4)
     label(fig, 0.082, 0.954, "Storm setting the peak", ink, 10.4, weight="bold")
     for pos, name, col, mark in [
-        (0.474, "Combined / mid", blue, "o"),
-        (0.754, "Combined / late", amber, "D"),
+        (0.474, "Combined / mid", storms[1], "o"),
+        (0.754, "Combined / late", storms[2], "D"),
     ]:
         fig.add_artist(
             Line2D(
@@ -442,51 +446,39 @@ def envelope():
             )
         )
         label(fig, pos, 0.954, name, col, 10.1, weight="bold")
-    label(fig, 0.51, 0.059, "Effective opening area  (10⁻³ m²)", muted, 10, "center")
+    label(fig, 0.51, 0.059, "Effective opening area  ($10^{-3}$ m²)", muted, 10, "center")
     save(fig, "envelope")
 
 
 def timing():
-    fig = canvas(2.78)
-    for j, (n, col) in enumerate([(74, teal), (76, amber)]):
-        x0 = 0.087 + 0.482 * j
+    # Both panels use the same time and depth scales for the combined late storm.
+    fig = canvas(2.72)
+    for j, n in enumerate((74, 76)):
+        left = 0.085 + j * 0.474
         events = []
-        peak, _, _, _, series, _ = solve(n, 5, 4, 2, step=2, full=True, events=events)
+        peak, first, _, _, series, _ = solve(n, 5, 4, 2, step=2, full=True, events=events)
         t, h = np.array(series).T
-        restart = max(x for x, e in events if e == "start" and x < 70)
-        label(fig, x0, 0.932, f"{n / 1000:.3f} m²", col, 11.6, weight="bold")
-        label(
-            fig,
-            x0 + 0.4,
-            0.932,
-            f"At 80 min   {peak * 1000:.3f} mm",
-            ink,
-            10.1,
-            "right",
-        )
-        ax = fig.add_axes([x0, 0.231, 0.4, 0.6], xlim=(60, 72), ylim=(12, 94))
+        restart = max(x for x, event in events if event == "start" and x < 70)
+        onset = 1000 * np.interp(70, t, h)
+        assert isclose(first, 80)
+        col = storms[2]
+        label(fig, left, .94, f"({chr(97+j)})  {n/1000:.3f} m²", ink, 11.5, weight="bold")
+        label(fig, left+.41, .94, f"Restart {restart:.3f} min", col, 11, "right", "bold")
+        ax = fig.add_axes([left, .235, .41, .60], xlim=(60, 81), ylim=(0, 174))
         horizontal(ax)
-        ax.set(xticks=[60, 62, 64, 66, 68, 70, 72], yticks=[20, 40, 60, 80])
+        ax.set(xticks=[60, 65, 70, 75, 80], yticks=[0, 60, 100, 150])
         if not j:
-            ax.set_ylabel("Depth (mm)", labelpad=2, fontsize=10)
-        ax.axvspan(70, 72, color=sky, zorder=-2)
-        ax.axvline(70, color=muted, lw=1, ls=(0, (2, 2)))
-        ax.axhline(60, color=col, lw=1, ls=(0, (4, 3)))
-        ax.plot(t, 1000 * h, color=col, lw=2.1)
-        ax.plot(
-            restart, 60, marker="o", color=col, ms=7.6, mec="white", mew=1.2, zorder=5
-        )
-        ax.annotate(
-            f"Restart at {restart:.3f}",
-            (restart, 60),
-            (60.3, 86),
-            va="center",
-            fontsize=9.6,
-            weight="bold",
-            color=col,
-            arrowprops={"arrowstyle": "-", "lw": 1.05, "color": col, "shrinkB": 4},
-        )
-    label(fig, 0.513, 0.065, "Minutes from rainfall onset", muted, 10, "center")
+            ax.set_ylabel("Depth (mm)", labelpad=1)
+        ax.axvspan(70, 80, color=sky, zorder=-2)
+        limit(ax, 150)
+        ax.plot(t, h*1000, color=col, lw=2)
+        ax.plot(restart, 60, "o", color=ink, ms=6, zorder=5)
+        ax.plot(first, peak*1000, "D", color=ink, ms=5)
+        ax.annotate(f"{peak*1000:.3f} mm", (first, peak*1000), (60.3, 124),
+                    fontsize=10.5, weight="bold", arrowprops=dict(arrowstyle="-", color=ink))
+        ax.annotate(f"{onset:.3f} mm", (70, onset), (80.6, 19), ha="right",
+                    fontsize=10.5, arrowprops=dict(arrowstyle="-", color=ink))
+    label(fig, .52, .055, "Minutes from rainfall onset", muted, 10.5, "center")
     save(fig, "timing")
 
 

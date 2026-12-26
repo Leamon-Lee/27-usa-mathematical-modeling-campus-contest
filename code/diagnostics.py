@@ -169,7 +169,7 @@ def recovery():
             fig,
             [0.086, 0.587][i],
             0.921,
-            ["Cumulative runoff", "Cumulative gravity discharge"][i],
+            ["(a) Cumulative runoff", "(b) Cumulative gravity discharge"][i],
             ink,
             10.6,
             weight="bold",
