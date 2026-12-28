@@ -155,21 +155,21 @@ def recovery():
         return sqrt(h) * (1600 + 400 * h + 40 * h * h)
 
     fig = canvas(2.97)
-    axes = [fig.add_axes([x, 0.233, 0.333, 0.564]) for x in (0.086, 0.587)]
+    axes = [fig.add_axes([x, 0.233, 0.267, 0.58]) for x in (0.086, 0.565)]
     for i, ax in enumerate(axes):
         horizontal(ax)
         ax.set(
             xlim=(0, 80),
             xticks=range(0, 81, 20),
             ylim=(0, 610 if i == 0 else 215),
-            xlabel="Minute",
+            xlabel="Time (min)",
         )
         ax.set_ylabel("Volume (m³)")
         label(
             fig,
-            [0.086, 0.587][i],
+            [0.086, 0.565][i],
             0.921,
-            ["Cumulative runoff", "Cumulative gravity discharge"][i],
+            ["a    Cumulative runoff", "b    Gravity discharge"][i],
             ink,
             10.6,
             weight="bold",
@@ -197,12 +197,20 @@ def recovery():
         for ax, values in zip(axes, (R, D)):
             ax.plot(t, values, color=col, ls=style, lw=2.3)
         axes[1].text(
-            81.4, D[-1], name, color=col, weight="bold", fontsize=9.5, va="center"
+            81.4,
+            D[-1],
+            f"{name}  {D[-1]:.1f}",
+            color=col,
+            weight="bold",
+            fontsize=9.5,
+            va="center",
         )
         rows.append(
             [name, f"{up:.6f}", f"{down:.6f}", f"{discharge:.6f}", f"{D[-1]:.3f}"]
         )
     assert np.min(np.array(totals[:-1]) - np.array(totals[1:])) >= -1e-9
+    axes[0].text(81.4, totals[0][-1], "573.3 m³", va="center", fontsize=10)
+    axes[0].text(81.4, 500, "All storms", va="center", fontsize=9)
     tex("crossings", rows)
     save(fig, "cumulative")
 

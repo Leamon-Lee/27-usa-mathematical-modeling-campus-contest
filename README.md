@@ -49,12 +49,14 @@ Do not use Python's -O flag as it disables validation assertions.
 | 4 | baseline | Pump II operating intervals and depth |
 | 5 | burst | Storage shortfall during the ten-minute burst |
 | 6 | envelope | Peak over 15 tests for every Pump V opening |
-| 7 | timing | Last restart before the late burst |
+| 7 | timing | Last restart, depth at minute 70 and peak at minute 80 |
 
 The Python scripts also generate four supplementary plots (`overview`, `section`,
 `gravity` and `threshold`). Figure 1 is a separate TikZ illustration. Its PDF
 is included. To rebuild it, run `xelatex -no-shell-escape plaza-3d.tex` from
 `report/figures/` with the standalone class and TikZ installed.
+
+Figures use Arial, with Helvetica and DejaVu Sans as fallbacks.
 
 The tested run used Python 3.14, NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2 and openpyxl 3.1.5. No internet access is needed once dependencies are installed.
 
@@ -63,7 +65,7 @@ The tested run used Python 3.14, NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2 an
 Use XeLaTeX with Times New Roman and Chinese font support. The included
 `apmcmthesis.cls` loads `apmcmthesis.cfg` and reads `team.tex`. Use a full
 TeX Live installation with Chinese language support or a MiKTeX installation
-with the required packages, including `ctex`, `xeCJK`, `zhnumber` and `float`.
+with the required packages, including `ctex`, `xeCJK`, `zhnumber` and `float`. Include the cite package and IEEEtran.bst for the 30 references in references.bib.
 
 From the repository root or the extracted archive root, run
 
@@ -72,7 +74,6 @@ cd report
 latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-Without latexmk, run `xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error main.tex`
-in the same directory three times to resolve the contents, bookmarks and final page number.
+Without latexmk, run XeLaTeX once on main.tex, run BibTeX on main, then run XeLaTeX twice more. The archive also includes the generated main.bbl.
 Check the log for unresolved references. The output is `report/main.pdf`.
 After any revision, refresh both the submission PDF and the source archive.
