@@ -44,7 +44,7 @@ Do not use Python's -O flag as it disables validation assertions.
 | Figure | File stem | Content |
 | --- | --- | --- |
 | 1 | plaza-3d | Total catchment and enlarged plaza cutaway |
-| 2 | existing | Rainfall, depth and time above 150 mm |
+| 2 | existing | Rainfall, first peak and depth at minute 120 |
 | 3 | cumulative | Runoff and gravity discharge through minute 80 |
 | 4 | baseline | Pump II operating intervals and depth |
 | 5 | burst | Storage shortfall during the ten-minute burst |
@@ -65,7 +65,7 @@ The tested run used Python 3.14, NumPy 2.5.5, SciPy 1.18.1, Matplotlib 3.11.2 an
 Use XeLaTeX with Times New Roman and Chinese font support. The included
 `apmcmthesis.cls` loads `apmcmthesis.cfg` and reads `team.tex`. Use a full
 TeX Live installation with Chinese language support or a MiKTeX installation
-with the required packages, including `ctex`, `xeCJK`, `zhnumber` and `float`. Include the cite package and IEEEtran.bst for the 30 references in references.bib.
+with the required packages, including `ctex`, `xeCJK`, `zhnumber` and `float`. Include the cite package and IEEEtran.bst for the 15 references in references.bib.
 
 From the repository root or the extracted archive root, run
 
