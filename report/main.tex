@@ -43,9 +43,11 @@
 \pagestyle{frontmatterstyle}
 \begin{abstract}
 \begin{center}\large\bfseries Flood Mitigation for a Sunken Campus Plaza\end{center}
-Each storm sends $573.3\ \mathrm{m^3}$ of runoff into the plaza. With the existing outlet, the late storm produces the highest water level (484 mm), but the early storm keeps the plaza above 150 mm longest (193 min). We tested 456 designs against this depth limit and the 20 mm limit at minute 120.
+Three storms deliver equal runoff to the plaza. The late storm produces the deepest water (484 mm), but the early storm keeps the plaza above 150 mm longest (193 min).
 
-The least-cost baseline design pairs Pump II with a $0.077\ \mathrm{m^2}$ opening (CNY 33,600). When heavier rain, higher runoff and reduced drainage coincide, even continuous pumping leaves a ten-minute storage deficit of at least $19.5375\ \mathrm{m^3}$. To pass all fifteen tests at minimum cost, the plaza needs Pump V and a $0.050\ \mathrm{m^2}$ opening (CNY 67,500).
+We integrated the water balance between changes in rainfall and pump state, locating each switch from the time needed to reach its trigger depth. We checked all 456 designs for peak depth and for a depth of at most 20 mm at minute 120. Pump II with a $0.077\ \mathrm{m^2}$ opening costs least under baseline conditions (CNY 33,600).
+
+When heavier rain, increased runoff and impaired drainage coincide, even continuous pumping leaves a ten-minute shortfall of at least $19.5375\ \mathrm{m^3}$. Pump V with a $0.050\ \mathrm{m^2}$ outlet passes all fifteen tests at minimum cost (CNY 67,500). Enlargement can delay restart and raise the peak.
 
 
 
@@ -63,17 +65,15 @@ The least-cost baseline design pairs Pump II with a $0.077\ \mathrm{m^2}$ openin
 \fontsize{11pt}{13.2pt}\selectfont
 \setlength{\abovedisplayskip}{5pt}
 \setlength{\belowdisplayskip}{5pt}
-\section{Problem Description and Analysis}
-\subsection{Site and design requirements}
-The university can enlarge the outlet and install one pump. It wants the least expensive combination that keeps water depth at or below 150 mm for four hours and at or below 20 mm at minute 120~\cite{contest}.
+\section{The Plaza and Its Drainage}
+\textbf{Site and design requirements.} The university can enlarge the outlet and install one pump. It wants the least expensive combination that keeps water depth at or below 150 mm for four hours and at or below 20 mm at minute 120~\cite{contest}.
 
-\subsection{Modelling approach}
-The three design storms differ in when the heaviest rain falls~\cite{keifer}. In Zhoukou, Chen et al.~\cite{chen} found that the most damaging timing varied with the return period. Here we ask whether the storm that floods the plaza most deeply also keeps it flooded longest.
+\textbf{Timing of the storm.} Storm timing matters in drainage design~\cite{keifer}. In Zhoukou, the timing that produced the greatest inundation varied with the return period~\cite{chen}. Does the deepest flood also last longest here?
 
 \section{Model Assumptions and Notation}
 
-\subsection{Physical assumptions}
-\textbf{Storage.} The base is level and the water surface is horizontal. One depth therefore determines storage throughout the plaza. The highest simulated level across the design search is 0.668849 m, below the 0.80 m rim. No simulated case requires an overflow law.
+\subsection{Site conditions and their consequences}
+\textbf{Storage.} The specified horizontal water surface lets us describe the whole plaza by one depth~\cite{contest}. We checked the rim height after routing all designs. Even the highest level (0.668849 m) stays below the 0.80 m rim, so no overflow term is needed.
 
 \chart[.88]{plaza-3d}{The $10\,000\ \mathrm{m^2}$ catchment includes the plaza (left). The enlarged cutaway (right) exaggerates height. Site shape, water level and outlet locations are schematic.}
 
@@ -95,9 +95,8 @@ $s,\ K_p$ & Pump state (0 or 1) and installed pump cost & binary, CNY\\}
 
 \clearpage
 \begingroup\setlength{\baselineskip}{12.4pt}\setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}\section{Shared Drainage Model and Numerical Method}
-The same Python routine simulates the existing outlet (IV), tests each candidate design (V) and repeats the tests under changed conditions (VI). We read the input tables with openpyxl and use NumPy for the depth series, SciPy for root finding and verification, and Matplotlib for the figures.
-\subsection{Input data and units}
-Attachments 1--3~\cite{contest} give the storms, pump options and four changes. We test three storms under five conditions and integrate in seconds. EPA SWMM~\cite{epa} supports storage nodes, orifice flow and depth-controlled pumps. The specified cap and fixed pump rates let us use one storage balance and locate each switch within a rainfall interval.
+A pump that starts at 60 mm can run for part of a ten-minute rainfall interval. Rounding its start to the next rainfall reading would change the volume pumped. We therefore solve for each switching time within the interval.
+\textbf{Input data and units.} We use the storage, orifice and pump elements familiar from SWMM~\cite{epa}, with the flow laws in the problem statement. We read Attachments 1--3 with openpyxl and work in seconds. The Python implementation uses NumPy for depth series, SciPy for root finding and verification, and Matplotlib for plotting.
 \subsection{Geometry and water balance}
 Each wall extends horizontally by $5h$ at depth $h$. Integrating the resulting rectangular area from the dry base gives
 \begin{equation}
@@ -116,7 +115,7 @@ Conservation of water and the chain rule yield
 \begin{equation}
  A(h)\dot h=I-G(h)-sP,\qquad h(0)=0,\quad s(0)=0.
 \end{equation}
-The pump switches on at an upward crossing of 0.060 m and off at a downward crossing of 0.020 m. Between thresholds it retains its previous state. We set $P=0$ for the unpumped option. At an empty basin the pump is off and gravity flow vanishes. Storage remains zero until positive inflow resumes.
+Initially the pump is off. A rise to 60 mm starts it and a fall to 20 mm stops it. At 40 mm, for example, it can be running or idle depending on which threshold was crossed last. This memory (hysteresis) matters when we change the opening. With no pump $P=0$. At zero depth both outlets are idle until water returns.
 
 \subsection{Event detection and peak calculation}
 For constant rain and pump state, put $r=I-sP$, $k=0.62\beta a\sqrt{19.62}$ and $b=0.080\beta$. The time to reach a depth $u$ from $h_0$ along the direction of flow is
@@ -134,15 +133,13 @@ On each segment the net flow is nonincreasing in depth and cannot change sign al
 \endgroup
 \clearpage
 \section{Problem 1. Existing Drainage}
-\subsection{Depth curves and seven observations}
-We use the original $0.025\ \mathrm{m^2}$ opening without a pump and set $(m,C,\beta)=(1,0.80,1)$. We name the storms by the position of their strongest ten-minute burst. Rain ends at minute 80 in all three cases.
+\textbf{Depth curves and seven observations.} We use the original $0.025\ \mathrm{m^2}$ opening without a pump and set $(m,C,\beta)=(1,0.80,1)$. We name the storms by the position of their strongest ten-minute burst. Rain ends at minute 80 in all three cases.
 
 \chart{existing}{The upper bars give rainfall intensity. Solid circles mark the first maximum (50, 70 and 80 min). Open circles show depth at minute 120, when the limit is 20 mm.}
 \dataTable{Water depth at the seven requested times}{rrrr}
 {Time (min)& Early (m)& Mid (m)& Late (m)}{\tableinput{tables/samples.tex}}
 
-\subsection{Peak timing and exceedance duration}
-\dataTable{Peak depth, first occurrence and total exposure above the ceiling}{lrrr}
+\textbf{Peak timing and exceedance duration.} \dataTable{Peak depth, first occurrence and total exposure above the ceiling}{lrrr}
 {Storm & Peak (m) & First peak (min) & Above 0.150 m (min)}{\tableinput{tables/peaks.tex}}
 The seven readings miss two peaks. In the early storm, the heaviest rain ends at minute 10, but inflow still exceeds discharge until minute 50. The mid storm peaks at minute 70, halfway between readings. Only the late peak coincides with a reading, at minute 80.
 
@@ -172,7 +169,7 @@ With the original opening $h_c=1.357743$ m, above the rim. The falling limb ther
 {\tableinput{tables/crossings.tex}}
 The early storm crosses 150 mm 42.5 minutes before the late storm, yet falls back below it only 28.0 minutes earlier. The plaza therefore spends an extra 14.5 minutes above the limit under the early storm.
 
-This comparison assumes uniform rainfall within each ten-minute interval~\cite{berne}. On a larger catchment, the path of a moving storm can also affect peak flow~\cite{veldhuis}.
+The ten-minute blocks are prescribed~\cite{contest}. For measured storms, both sampling resolution~\cite{berne} and storm movement across the catchment~\cite{veldhuis} can affect the inferred response.
 
 \clearpage
 \section{Problem 2. Least-Cost Baseline Design}
@@ -183,7 +180,7 @@ Detention sizing usually trades storage against outflow~\cite{mcenroe}. Here the
  \max_{0\le t\le14400}h_j(t)\le0.150,\quad h_j(7200)\le0.020
  \quad(j\in\mathcal S).
 \]
-The objective includes construction and installation only. For the baseline set of three storms, we tested all $76\times6=456$ choices using unrounded depths. The last two columns below give the least expensive feasible choice for each pump.
+Only construction and installation count. With just $76\times6=456$ choices we can test every design under all three storms without assuming that a larger opening always helps. We compare unrounded depths. The last two columns show the cheapest feasible design for each pump.
 
 \dataTable{Baseline feasibility by pump and minimum cost within each class}{lrrrrr}
 {Pump & Flow ($\mathrm{m^3/s}$) & $K_p$ (CNY) & Feasible & $a$ ($\mathrm{m^2}$) & Total (CNY)}
@@ -207,7 +204,7 @@ In the late storm, the pump is running at minute 70. Equation (4) gives 592.3174
 We retain the $0.077\ \mathrm{m^2}$ opening and Pump II. Each single change sets $m=1.20$, $C=0.90$ or $\beta=0.70$ while holding the other two parameters at baseline. The combined case applies all three. Multiplication affects every nonzero rainfall intensity and preserves interval lengths and the dry period.
 
 \tests{Pump II with the original switching thresholds under the four changes}{stress}
-By minute 120 all twelve tests meet the 20 mm target. Ten exceed 150 mm earlier. The two exceptions both involve early rain, one with higher runoff alone and the other with reduced drainage alone.
+All twelve tests pass at minute 120, but ten fail earlier. Only the early storm with higher runoff alone or reduced drainage alone passes both limits. Could an earlier pump start keep the peak down?
 
 \subsection{Why rescheduling cannot restore compliance}
 Allow any pumping schedule $u(t)$ using the installed equipment, including operation below the usual start depth when water is available. Every combined storm contains a 600-second interval starting at $t_0$ with $I=0.90(1.20)(140)/360=0.420\ \mathrm{m^3/s}$. On that interval $u\le0.120$ and $G\le0.70(0.080)=0.056$ in the same units. Thus
@@ -216,11 +213,11 @@ Allow any pumping schedule $u(t)$ using the installed equipment, including opera
  &\ge 600(0.420-0.056-0.120)=146.400\ \mathrm{m^3}.
 \end{align*}
 \chart[.82]{burst}{Combined storm, strongest ten minutes. Each step subtracts the most water that can be pumped, drained by gravity or stored safely.}
-Even if the plaza starts empty, it can store only $126.8625\ \mathrm{m^3}$ below the limit. The remaining $146.400-126.8625=19.5375\ \mathrm{m^3}$ is a minimum deficit. No earlier start can close it because the bound already credits both outlets with full flow for all 600 seconds.
+Even an empty plaza has room for only $126.8625\ \mathrm{m^3}$ below the limit. The deficit is at least $146.400-126.8625=19.5375\ \mathrm{m^3}$. The bound credits both outlets with full discharge throughout the burst. No start time, however early, can improve on that allowance.
 
 \clearpage
 \subsection{Pump capacity bounds under the prescribed switching rule}
-We now restore the original thresholds for the new design. A capacity argument can eliminate entire pump classes before choosing an opening. The early storm suffices because failure in one storm makes a design infeasible.
+For the new installation the 60/20 mm rule applies again. We now vary both the pump and the opening. A single counterexample, the early storm, rules out entire pump classes.
 
 \subsubsection{Time to reach 85 mm}
 In the first 600 seconds write $I_0$ for inflow and $P_*$ for an upper bound on rated pump flow. We use the two triples
@@ -261,7 +258,7 @@ Pump scheduling~\cite{yazdi} and forecast-based control~\cite{lund} could change
 
 \clearpage
 \subsection{All-scenario optimization and cost comparison}
-We treat each design as a new installation and require it to pass all fifteen tests~\cite{robust}. Table 9 gives the lowest peak each pump can achieve in its worst storm and counts the openings that meet both depth limits.
+We minimized the cost of a new installation over designs feasible in every specified case. This finite uncertainty set~\cite{robust} contains only the fifteen tests. Table 9 reports each pump's lowest attainable worst peak and counts openings that pass both limits.
 
 \dataTable{Best attainable worst peak and number of compliant openings}{lrrrrrr}
 {Pump & None & I & II & III & IV & V}
@@ -282,20 +279,20 @@ Pump V costs CNY 42,000 more than Pump II. The smaller opening saves CNY 8,100, 
 \clearpage
 \section{Numerical Verification and Sensitivity Analysis}
 \subsection{Independent integration and water balance}
-We independently integrated depth and outflow with DOP853~\cite{hairer} at relative tolerance $2\times10^{-12}$, restarting at rain changes, switches and drying. The 339 cases include the original system, the least-cost designs in Table 13 and every case within 0.0005 m of either limit.
+We reran 339 cases with DOP853~\cite{hairer} at relative tolerance $2\times10^{-12}$, restarting at rain changes, switches and drying. These include both optima and all cases within 0.5 mm of either limit.
 
 \dataTable{Upper bounds on differences and mass residuals at two step caps}{rrrr}
 {Step cap (s) & Depth (m) & Volume residual ($\mathrm{m^3}$) & Duration (min)}
 {90 & $5.0\times10^{-12}$ & $4.9\times10^{-12}$ & $5.7\times10^{-11}$\\
 30 & $3.3\times10^{-11}$ & $4.9\times10^{-12}$ & $5.8\times10^{-11}$\\}
-We compared peaks and seven samples, checked $|V+\int_0^t(G+sP-I)\,d\tau|$ at each event and interval end, and verified exposure times for the existing system. Both step caps preserved all decisions and six-decimal depths.
+At each event and interval end we checked $|V+\int_0^t(G+sP-I)\,d\tau|$. Both step caps reproduced the peak and seven depths to six decimals and preserved all decisions. This checks the solver. Field validation would require measured depths.
 
-\subsection{Sensitivity to opening area and pump restart timing}
-\chart[.76]{envelope}{Worst peak for each Pump V opening. Circles denote the combined mid storm and diamonds the combined late storm. Panel b enlarges the shaded range in a.}
-Between the feasible ranges $0.050$--$0.074$ and $0.078$--$0.100\ \mathrm{m^2}$, three openings fail. A search assuming monotone feasibility could miss the cheaper range.
+\subsection{Why a wider opening can raise the peak}
+\chart[.86]{envelope}{Worst peak for each Pump V opening. Circles denote the combined mid storm and diamonds the combined late storm. Panel b enlarges the shaded range in a.}
+The feasible grid ranges are 0.050--0.074 and 0.078--0.100 $\mathrm{m^2}$. All three intervening openings fail. A monotone search could miss the cheaper range.
 
-\chart[.77]{timing}{Pump V, combined late storm. Open symbols mark restarts at 60 mm (a), filled symbols the peaks at minute 80 (b). Circles and squares identify the two openings.}
-At $0.074\ \mathrm{m^2}$ the pump restarts at minute 67.623. At $0.076\ \mathrm{m^2}$ it waits until minute 69.997. By minute 70 the wider outlet has left 5.800 mm more water in the plaza. Pump V then runs in both cases for the full burst. The wider outlet recovers only 1.932 mm of the difference, leaving its peak 3.868 mm higher.
+\chart[.86]{timing}{Pump V in the combined late storm. Triangles mark restarts at 60 mm (a) and circles mark peaks at minute 80 (b). Solid and dashed lines show 0.074 and $0.076\ \mathrm{m^2}$, respectively.}
+Widening the outlet from 0.074 to $0.076\ \mathrm{m^2}$ delays restart by 142 s. At minute 70 the depth gap is 5.800 mm. Both designs pump for 600 s. Gravity flow recovers only 1.932 mm, so the peak rises from 148.039 to 151.907 mm.
 
 \clearpage
 \section{Model Evaluation and Design Margins}
@@ -305,19 +302,25 @@ How much would an extra millimetre of clearance cost? For each margin $d$, we re
 \dataTable{Least-cost Pump V designs for progressively tighter limits}{rrrrrr}
 {$d$ (mm) & $a$ ($\mathrm{m^2}$) & Total (CNY) & Extra (CNY) & Peak (m) & At 120 min (m)}
 {\tableinput{tables/margins.tex}}
-The two maxima can occur in different storms. For CNY 600 more (0.89\%), peak clearance rises from 0.203 to 1.364 mm and recovery clearance from 9.679 to 10.857 mm. At CNY 73,500 the best attainable peak clearance is 11.253 mm.
+For CNY 600 more, peak clearance rises from 0.203 to 1.364 mm and recovery clearance from 9.679 to 10.857 mm. The two worst depths occur in different storms.
 
-\subsection{Limitations and field measurements}
-The two solvers agree on the design choice, but both assume that the pump starts instantly. At rated flow, Pump V moves $0.240\ \mathrm{m^3}$ in one second. At the peak, the least-cost design has only $0.181\ \mathrm{m^3}$ of storage left below the limit. A one-second delay warrants testing because it also shifts later switches and changes gravity flow.
+\subsection{Delayed starts and reduced discharge}
+At the minimum-cost peak only $0.181\ \mathrm{m^3}$ of storage remains. Pump V discharges $0.240\ \mathrm{m^3}$ in one second. To test the effect of losing that second, we delayed every start after the 60 mm trigger, keeping stops instantaneous. Separately, we reduced running flow with no delay.
 
-Before construction, measure startup lag and discharge at several depths. To check the model against observed storms~\cite{deletic}, record rainfall and plaza depth together. Errors in rainfall affect estimated inflow~\cite{rico}, and sparse depth readings can miss peaks needed for calibration~\cite{freni}. The fifteen tests give no annual probability of flooding.
+\dataTable{Maximum depth (mm) across 15 cases for each opening in $\mathrm{m^2}$.}{lrrrrr}
+{Pump V test & 0.050 & 0.051 & 0.052 & 0.053 & 0.054}
+{\tableinput{tables/pump_tests.tex}}
+
+All minute-120 depths stayed below 11 mm. A one-second delay put the cheapest design 0.021 mm over the peak limit. At $0.052\ \mathrm{m^2}$ even five seconds passed, but a 0.5\% flow loss alone gave 150.049 mm. The perturbations are hypothetical and were applied separately.
+
+To check the model in the field~\cite{deletic}, record rainfall and depth together. Rain estimates can bias inflow~\cite{rico} and sparse observations can miss peaks~\cite{freni}. The tests give no annual flood probability.
 
 \section{Conclusions and Recommendation}
-The choice of pump depends on which storms the university requires the plaza to withstand. For the three baseline storms, Pump II and a $0.077\ \mathrm{m^2}$ outlet cost CNY 33,600. If the three adverse changes can coincide, starting Pump II earlier cannot make up the ten-minute shortfall.
+For baseline storms alone, Pump II with a $0.077\ \mathrm{m^2}$ opening costs CNY 33,600. No change in its schedule covers the combined storm. For all fifteen cases the minimum is CNY 67,500 for Pump V with $0.050\ \mathrm{m^2}$, an increase of CNY 33,900.
 
-For all fifteen tests, the minimum is CNY 67,500 with Pump V and a $0.050\ \mathrm{m^2}$ outlet. We recommend budgeting CNY 68,100 for $0.052\ \mathrm{m^2}$ if the university wants at least 1 mm of clearance under both limits.
+We recommend CNY 68,100 for $0.052\ \mathrm{m^2}$ if the university requires 1 mm of clearance and the pump delivers rated flow. Measure starting time and discharge before ordering. If flow falls short, repeat the search with measured values. A wider outlet can delay restart enough to increase flooding.
 
-Check any further enlargement against the restart rule. In the combined late storm, widening the opening from $0.074$ to $0.076\ \mathrm{m^2}$ delays restart just long enough to turn a 148.0 mm peak into a 151.9 mm peak.
+
 
 \clearpage
 \phantomsection\addcontentsline{toc}{section}{References}

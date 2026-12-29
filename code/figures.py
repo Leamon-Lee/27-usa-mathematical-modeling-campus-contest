@@ -18,7 +18,7 @@ PNG.mkdir(exist_ok=True, parents=True)
 ink, muted, rule = "#202328", "#42474B", "#dce1e3"
 navy, red = "#254461", "#AB3445"
 mint, sky = "#ECECEC", "#EBEBEB"
-blue, amber, teal = "#153C79", "#953E22", "#262626"
+blue, amber, teal = "#1F4E79", "#A23B32", "#286044"
 storms = [blue, amber, teal]
 threshold = "#42474B"
 width = 8.0
@@ -425,20 +425,21 @@ def timing():
             limit(ax, 150)
         else:
             ax.set_ylabel("Depth (mm)")
-        for j, (n, col, ls, m) in enumerate(
-            [(74, blue, "-", "o"), (76, amber, "--", "s")]
+        for j, (n, col, ls) in enumerate(
+            [(74, blue, "-"), (76, amber, "--")]
         ):
             events = []
             peak, first, _, _, series, _ = solve(
                 n, 5, 4, 2, step=2, full=True, events=events
             )
             t, h = np.array(series).T
+            m = "o" if i else "^"
             restart = max(x for x, e in events if e == "start" and x < 70)
             onset = np.interp(70, t, h) * 1000
             assert isclose(first, 80)
             ax.plot(t, h * 1000, ls, color=col, lw=1.9)
             ax.plot(
-                first if i else restart, peak * 1000 if i else 60, m, color=col, ms=5, mfc=col if i else "white", zorder=5, clip_on=False
+                first if i else restart, peak * 1000 if i else 60, m, color=col, ms=5, mfc=col, zorder=5, clip_on=False
             )
             fig.add_artist(
                 Line2D(
@@ -448,7 +449,7 @@ def timing():
                     color=col,
                     ls=ls,
                     marker=m,
-                    mfc=col if i else "white",
+                    mfc=col,
                     markevery=[0],
                     ms=4,
                     lw=1.4,

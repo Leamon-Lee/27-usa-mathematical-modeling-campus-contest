@@ -77,3 +77,12 @@ latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
 Without latexmk, run XeLaTeX once on main.tex, run BibTeX on main, then run XeLaTeX twice more. The archive also includes the generated main.bbl.
 Check the log for unresolved references. The output is `report/main.pdf`.
 After any revision, refresh both the submission PDF and the source archive.
+
+## Pump V stress tests
+
+The optional design checks in code/stress.py run as part of code/run.py.
+For each of five openings (0.050 to 0.054 square metres) and all 15 scenarios,
+delay each start by 0, 0.5, 1, 2 or 5 seconds at rated flow, or reduce flow
+by 0.5, 1, 2 or 5 percent at zero delay. A pending command survives a rainfall
+change. Stops remain instantaneous. The 675 simulations produce results/stress.csv
+and report/tables/pump_tests.tex. These exploratory checks do not change result.xlsx.
