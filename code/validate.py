@@ -21,9 +21,12 @@ from solve import (
 )
 
 
-def check(a, p, c, j, limit):
+def check(a, p, c, j, limit, *, delay=0, efficiency=1):
+    """Integrate depth and cumulative discharge, splitting at any delayed start."""
+    assert delay >= 0 and 0 < efficiency <= 1
     m, C, b = conditions[c][1:]
     on = False
+    start_at = None
     t = h = out = total = peak = first = above = 0.0
     residual = 0.0
     data = []
@@ -44,11 +47,13 @@ def check(a, p, c, j, limit):
                 x = max(y[0], 0.0)
                 flow = (
                     b * min(0.08, 0.62 * (a / 1000) * sqrt(2 * 9.81 * x))
-                    + on * pumps[p][1]
+                    + on * pumps[p][1] * efficiency
                 )
                 return [(q - flow) / ((40 + 10 * x) * (20 + 10 * x)), flow]
 
             def stop(t, y, on=on):
+                if start_at is not None:
+                    return -1.0  # A start is already scheduled.
                 return y[0] - (0.02 if on else 0.06 if p else 0.8)
 
             stop.terminal = True
@@ -65,7 +70,7 @@ def check(a, p, c, j, limit):
 
             sol = solve_ivp(
                 rhs,
-                (t, end),
+                (t, end if start_at is None else min(end, start_at)),
                 (h, out),
                 method="DOP853",
                 max_step=limit,
@@ -84,7 +89,14 @@ def check(a, p, c, j, limit):
             if len(sol.t_events[1]):
                 h = 0.0
             if len(sol.t_events[0]):
-                on = not on
+                if on:
+                    on = False
+                else:
+                    start_at = t + delay
+            if t == start_at:
+                assert h > 0.02
+                on = True
+                start_at = None
             if h > peak:
                 peak, first = h, t / 60
             residual = max(residual, abs(total - q * (end - t) - out - V(h)))

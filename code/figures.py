@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Polygon, Rectangle
-from solve import ROOT, V, cases, conditions, patterns, pumps, rain, solve
+from solve import ROOT, V, cases, conditions, patterns, pumps, rain, solve, write
 
 OUT = ROOT / "report" / "figures"
 PNG = ROOT / "results" / "figures"
@@ -336,7 +336,7 @@ def burst():
 
 
 def envelope():
-    fig = canvas(3.15)
+    fig = canvas(2.68)
     x = np.arange(25, 101)
     peaks = np.array([[solve(a, 5, *case)[0] * 1000 for case in cases] for a in x])
     worst = peaks.max(axis=1)
@@ -344,7 +344,7 @@ def envelope():
     for i, (left, w, xlim, ylim) in enumerate(
         [(0.092, 0.495, (23, 102), (134, 167)), (0.68, 0.3, (73.5, 78.5), (146, 154))]
     ):
-        ax = fig.add_axes([left, 0.225, w, 0.62], xlim=xlim, ylim=ylim)
+        ax = fig.add_axes([left, 0.246, w, 0.585], xlim=xlim, ylim=ylim)
         horizontal(ax)
         limit(ax, 150)
         ax.set_xticks([25, 40, 50, 60, 70, 80, 100] if not i else range(74, 79))
@@ -363,7 +363,7 @@ def envelope():
             ax.axvspan(74, 78, color=sky, zorder=-2)
             for a, txt, xy in [
                 (50, "Least cost", (29, 143)),
-                (70, "Minimum", (47, 136)),
+                (70, "Lowest peak", (43, 136)),
             ]:
                 ax.annotate(
                     txt,
@@ -372,7 +372,7 @@ def envelope():
                     fontsize=10,
                     arrowprops=dict(arrowstyle="-", color=ink),
                 )
-        for mask, c, mark in [(x <= 70, amber, "o"), (x > 70, teal, "D")]:
+        for mask, c, mark in [(x <= 70, amber, "s"), (x > 70, teal, "D")]:
             ax.scatter(
                 x[mask],
                 worst[mask],
@@ -387,9 +387,9 @@ def envelope():
                 h = worst[a - 25]
                 ax.text(
                     a,
-                    h + (0.48 if h > 150 else -0.78),
+                    h + (0.50 if h > 150 else -0.92),
                     f"{h:.2f}",
-                    fontsize=8.6,
+                    fontsize=9.5,
                     ha="center",
                     color=red if h > 150 else ink,
                 )
@@ -400,84 +400,51 @@ def envelope():
 
 
 def timing():
-    fig = canvas(3.45)
-    for i, (left, w, xlim, ylim) in enumerate(
-        [(0.09, 0.436, (64, 70.12), (15, 68)), (0.635, 0.34, (78, 80.06), (126, 157))]
-    ):
-        ax = fig.add_axes([left, 0.195, w, 0.505], xlim=xlim, ylim=ylim)
-        horizontal(ax)
-        label(fig, left - 0.05, 0.95, chr(97 + i), ink, 13, weight="bold")
-        label(
-            fig,
-            left,
-            0.95,
-            (
-                "Area       Restart        At 70 min"
-                if not i
-                else "Area        Peak at 80 min"
-            ),
-            ink,
-            11,
-            weight="bold",
+    """Align the last pump cycle and the burst for three adjacent design regimes."""
+    fig, axes = plt.subplots(1, 3, sharey=True, figsize=(8, 3.03))
+    fig.subplots_adjust(left=.085, right=.99, top=.84, bottom=.275, wspace=.13)
+    rows = []
+    for panel, (ax, n, col) in enumerate(zip(axes, (74, 76, 78), storms)):
+        events = []
+        peak, first, _, _, series, _ = solve(
+            n, 5, 4, 2, step=2, full=True, events=events
         )
-        ax.set_xticks([64, 66, 68, 70] if not i else [78, 79, 80])
-        if i:
-            limit(ax, 150)
-        else:
-            ax.set_ylabel("Depth (mm)")
-        for j, (n, col, ls) in enumerate(
-            [(74, blue, "-"), (76, amber, "--")]
-        ):
-            events = []
-            peak, first, _, _, series, _ = solve(
-                n, 5, 4, 2, step=2, full=True, events=events
-            )
-            t, h = np.array(series).T
-            m = "o" if i else "^"
-            restart = max(x for x, e in events if e == "start" and x < 70)
-            onset = np.interp(70, t, h) * 1000
-            assert isclose(first, 80)
-            ax.plot(t, h * 1000, ls, color=col, lw=1.9)
-            ax.plot(
-                first if i else restart, peak * 1000 if i else 60, m, color=col, ms=5, mfc=col, zorder=5, clip_on=False
-            )
-            fig.add_artist(
-                Line2D(
-                    [left - 0.033, left - 0.012],
-                    [0.862 - 0.075 * j] * 2,
-                    transform=fig.transFigure,
-                    color=col,
-                    ls=ls,
-                    marker=m,
-                    mfc=col,
-                    markevery=[0],
-                    ms=4,
-                    lw=1.4,
-                )
-            )
-            if not i:
-                label(
-                    fig,
-                    0.09,
-                    0.862 - 0.075 * j,
-                    f"{n/1000:.3f} m²    {restart:.3f} min    {onset:.3f} mm",
-                    col,
-                    10.4,
-                    weight="bold",
-                )
+        t, h = np.array(series).T
+        restart = max(x for x, e in events if e == "start" and x < 80)
+        stop = max(x for x, e in events if e == "stop" and x < restart)
+        assert 63 < stop < restart < 71 and isclose(first, 80)
+        assert not any(e == "stop" and restart < x <= 80 for x, e in events)
+        readings = dict(series)
+        h70 = readings[70]
+        # Report actual storage volumes, since water area varies with depth.
+        _, m, C, _ = conditions[4]
+        inflow = m * C * rain[7][4] * 600 / 360
+        pumped = (80 - max(70, restart)) * 60 * pumps[5][1]
+        gravity = V(h70) + inflow - pumped - V(peak)
+        rows.append((n/1000, readings[50], stop, restart, h70, V(h70), pumped, gravity, V(peak), peak))
 
-            else:
-                label(
-                    fig,
-                    0.635,
-                    0.862 - 0.075 * j,
-                    f"{n/1000:.3f} m²    {peak*1000:.3f} mm",
-                    col,
-                    10.4,
-                    weight="bold",
-                )
-    label(fig, 0.52, 0.055, "Time since rain began (min)", ink, 10.5, "center")
+        horizontal(ax)
+        ax.set(xlim=(63, 81), ylim=(0, 177), xticks=[64, 70, 75, 80],
+               yticks=[0, 20, 60, 100, 150])
+        if panel == 0:
+            ax.set_ylabel("Water depth (mm)")
+        ax.set_title(f"{chr(97+panel)}   {n/1000:.3f} m²", loc="left", fontsize=11.5)
+        limit(ax, 150)
+        ax.axvline(70, ymax=.51, color="0.4", ls=":", lw=1.1)
+        ax.plot(t, 1000*h, lw=1.7, color=col)
+        for x, y, mark in [(stop, 20, "v"), (restart, 60, "^"), (first, 1000*peak, "o")]:
+            ax.plot(x, y, marker=mark, color=col, ms=6, mew=.55, mec="white", zorder=5)
+        ax.annotate(f"{1000*peak:.3f} mm", (first, 1000*peak), xytext=(-5, 5),
+                    textcoords="offset points", ha="right", color=ink, fontsize=10.5)
+        ax.text(.025, .77, f"Stop       {stop:7.3f} min\nRestart   {restart:7.3f} min",
+                ha="left", va="top", transform=ax.transAxes, fontsize=10, linespacing=1.27)
+        ax.text(.5, -.24, f"{1000*h70:.3f} mm at 70 min", transform=ax.transAxes,
+                va="top", ha="center", fontsize=10.5)
+    fig.supxlabel("Time since rain began (min)", fontsize=10.5, y=.008)
     save(fig, "timing")
+    write("cycle.csv",
+          "area_m2 depth50_m stop_min restart_min depth70_m storage70_m3 pumped70_80_m3 "
+          "gravity70_80_m3 storage80_m3 peak_m", rows)
 
 
 if __name__ == "__main__":
