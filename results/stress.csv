@@ -1,0 +1,122 @@
+delay_s,flow_fraction,area_m2,peak_m,h120_m,pass,peak_condition,peak_pattern,h120_condition,h120_pattern
+0,1,0.05,0.14979742601375493,0.010320602736293096,True,Combined changes,Mid,Combined changes,Early
+0,1,0.051,0.14921485798515283,0.009726327918665406,True,Combined changes,Mid,Combined changes,Early
+0,1,0.052,0.14863555512019344,0.009142850955402147,True,Combined changes,Mid,Combined changes,Early
+0,1,0.053,0.1480595001139752,0.008570998064004711,True,Combined changes,Mid,Combined changes,Early
+0,1,0.054,0.14748667573133223,0.008011573841656542,True,Combined changes,Mid,Combined changes,Early
+0.5,1,0.05,0.14990935112693993,0.010249584223088592,True,Combined changes,Mid,Combined changes,Early
+0.5,1,0.051,0.1493263650955098,0.009658282122751504,True,Combined changes,Mid,Combined changes,Early
+0.5,1,0.052,0.14874664423863063,0.009077726678935194,True,Combined changes,Mid,Combined changes,Early
+0.5,1,0.053,0.14817017130682691,0.008508745120439105,True,Combined changes,Mid,Combined changes,Early
+0.5,1,0.054,0.14759692911969252,0.007952143037851751,True,Combined changes,Mid,Combined changes,Early
+1,1,0.05,0.1500213334439181,0.010178687071392984,False,Combined changes,Mid,Combined changes,Early
+1,1,0.051,0.149437930494937,0.009590357263549187,True,Combined changes,Mid,Combined changes,Early
+1,1,0.052,0.14885779272031166,0.009012722955966048,True,Combined changes,Mid,Combined changes,Early
+1,1,0.053,0.14828090292609394,0.008446612389049795,True,Combined changes,Mid,Combined changes,Early
+1,1,0.054,0.147707243986654,0.007892832146836198,True,Combined changes,Mid,Combined changes,Early
+2,1,0.05,0.15024546906792385,0.01003726007737096,False,Combined changes,Mid,Combined changes,Early
+2,1,0.051,0.14966123553286406,0.009454873528352125,True,Combined changes,Mid,Combined changes,Early
+2,1,0.052,0.14908026713876277,0.008883080295118886,True,Combined changes,Mid,Combined changes,Early
+2,1,0.053,0.1485025468028351,0.008322710641294726,True,Combined changes,Mid,Combined changes,Early
+2,1,0.054,0.14792805750921564,0.0077745731383807,True,Combined changes,Mid,Combined changes,Early
+5,1,0.05,0.15091923280829106,0.00961597667732928,False,Combined changes,Mid,Combined changes,Early
+5,1,0.051,0.15033253338660524,0.009051408340097497,False,Combined changes,Mid,Combined changes,Early
+5,1,0.052,0.14974909874519102,0.008497127841079134,True,Combined changes,Mid,Combined changes,Early
+5,1,0.053,0.14916891213593608,0.007953971513474916,True,Combined changes,Mid,Combined changes,Early
+5,1,0.054,0.14859195687347226,0.007422753893586776,True,Combined changes,Mid,Combined changes,Early
+0,0.995,0.05,0.1512194435513457,0.009560096121621706,False,Combined changes,Mid,Combined changes,Early
+0,0.995,0.051,0.1506325560416055,0.008999744154801472,False,Combined changes,Mid,Combined changes,Early
+0,0.995,0.052,0.15004893645829065,0.008449446603874158,False,Combined changes,Mid,Combined changes,Early
+0,0.995,0.053,0.14946856776110393,0.007910049354877519,True,Combined changes,Mid,Combined changes,Early
+0,0.995,0.054,0.1488914329738,0.007382376160427677,True,Combined changes,Mid,Combined changes,Early
+0,0.99,0.05,0.15263941418184224,0.00880457595172641,False,Combined changes,Mid,Combined changes,Early
+0,0.99,0.051,0.1520482585147789,0.008278524887892602,False,Combined changes,Mid,Combined changes,Early
+0,0.99,0.052,0.15146037291018322,0.007761777054246798,False,Combined changes,Mid,Combined changes,Early
+0,0.99,0.053,0.15087574059795236,0.0072551983089107945,False,Combined changes,Mid,Combined changes,Early
+0,0.99,0.054,0.15029434486626544,0.0067596318715071975,False,Combined changes,Mid,Combined changes,Early
+0,0.98,0.05,0.15547296359720875,0.00781225665919351,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.98,0.051,0.15487342695959602,0.007034627524100042,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.98,0.052,0.1542771627474988,0.0064102807721142345,False,Combined changes,Mid,Combined changes,Early
+0,0.98,0.053,0.15368415474908456,0.00597030874902487,False,Combined changes,Mid,Combined changes,Early
+0,0.98,0.054,0.15309438679901635,0.005539911632754993,False,Combined changes,Mid,Combined changes,Early
+0,0.95,0.05,0.16391776185010482,0.005767900110846226,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.95,0.051,0.16329435705083037,0.005108790765458089,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.95,0.052,0.1626742158178268,0.004486595702922178,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.95,0.053,0.16205732377954804,0.0039018343672339857,False,Combined changes,Mid,Reduced gravity drainage,Early
+0,0.95,0.054,0.16144366657271617,0.003383126574027116,False,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.025,0.16765058657213927,0.026408378579470648,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.026,0.16736610722224898,0.025314743441182563,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.027,0.1668641169810823,0.02423547844897418,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.028,0.16619345573002467,0.023171296603963845,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.029,0.16552644536736363,0.022122899064462877,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.03,0.1648630693801832,0.02109097542764862,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.031,0.16420331120250645,0.020076203996841978,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.032,0.16354715421952096,0.019079252039645823,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.033,0.16289458177269267,0.018399645089952753,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.034,0.16224557716628646,0.01786254434292884,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.035,0.1616001236714081,0.017316326408693773,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.036,0.16095820453253265,0.01676234849278406,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.037,0.16031980297128082,0.016201929183753225,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.038,0.15968490219282216,0.01563634994870692,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.039,0.15905348538972502,0.015066856550742224,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.04,0.15842553574783996,0.01449466040033237,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.041,0.1578010364508586,0.016498662071004172,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.042,0.15717997068496287,0.015404688014858062,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.043,0.1565623216441252,0.014347204104528846,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.044,0.1559480725342954,0.013326381854416624,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.045,0.15533720657859293,0.0123423840762926,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.046,0.15472970702164443,0.01139536482350545,False,Combined changes,Mid,Reduced gravity drainage,Early
+5,0.995,0.047,0.1541255571342682,0.010508708074046068,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.048,0.15352474021799847,0.00995476424241448,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.049,0.1529272396095618,0.009407660578043115,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.05,0.1523330386854077,0.008868323357316238,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.051,0.15174212086597821,0.008337654828305247,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.052,0.15115446962017284,0.007816533827092775,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.053,0.150570068469606,0.007305816353607575,False,Combined changes,Mid,Combined changes,Early
+5,0.995,0.054,0.14998890099289688,0.0068063361117028974,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.055,0.14941095082993133,0.006318905014376369,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.056,0.14883620168603665,0.005844313657775495,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.057,0.1482646373361477,0.005383331765297596,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.058,0.14769624162896833,0.004936708604354866,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.059,0.14713099849108854,0.004505173377350535,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.06,0.14656889193101136,0.004089435588673137,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.061,0.14600990604327876,0.0036901853895664116,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.062,0.14545402501246335,0.003308093901882157,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.063,0.1449012331172031,0.00294381352267159,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.064,0.14435151473420194,0.0025979782103684825,True,Combined changes,Mid,Combined changes,Early
+5,0.995,0.065,0.14380485434220203,0.0023402938197328023,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.066,0.14326123652598538,0.0021427755310120954,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.067,0.14272064598032258,0.0019506211012073863,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.068,0.14218306751393855,0.0017643988521329093,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.069,0.1418245242086926,0.0015846646815710053,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.07,0.1445064478218618,0.0014119623039280606,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.071,0.14723526701773818,0.001246823484564938,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.072,0.1500183983141043,0.001089768267462184,False,Combined changes,Late,Combined changes,Mid
+5,0.995,0.073,0.15286292987288394,0.0013916632260895332,False,Combined changes,Late,Reduced gravity drainage,Mid
+5,0.995,0.074,0.15184694100697438,0.0011109971524058235,False,Combined changes,Late,Reduced gravity drainage,Mid
+5,0.995,0.075,0.1439125685226725,0.0008617877015635428,True,Combined changes,Late,Reduced gravity drainage,Mid
+5,0.995,0.076,0.1379890924359372,0.0006440860899684109,True,Combined changes,Mid,Reduced gravity drainage,Mid
+5,0.995,0.077,0.13747795984691152,0.0004431544983768287,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.078,0.13696969456863103,0.00034489237078395315,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.079,0.13646448373577846,0.0002580260620649581,True,Combined changes,Mid,Combined changes,Mid
+5,0.995,0.08,0.14092030962964655,0.00018234588224143818,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.081,0.1415876544261864,0.00011842960876662859,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.082,0.14223503261445128,6.730454966538655e-05,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.083,0.14286328975600462,2.99345877289762e-05,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.084,0.14347319097370054,7.223924428478948e-06,True,Combined changes,Late,Combined changes,Mid
+5,0.995,0.085,0.1440654382734566,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.086,0.1446406821452295,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.087,0.14519952974028738,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.088,0.14574255087993965,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.089,0.14627028262542302,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.09,0.14678323285584374,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.091,0.14728188314000254,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.092,0.1477666910911264,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.093,0.1482380923332386,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.094,0.1486965021700093,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.095,0.14914231702043362,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.096,0.14937501611479118,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.097,0.14892095638724573,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.098,0.14847675282259087,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.099,0.1480421528452892,0.0,True,Combined changes,Late,Baseline,Early
+5,0.995,0.1,0.14761691790115544,0.0,True,Combined changes,Late,Baseline,Early

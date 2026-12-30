@@ -72,27 +72,30 @@ def elapsed(h, u, r, k, cap):
     return t + abs(total)
 
 
-def solve(mm, p, c, j, step=None, full=False, events=None):
+def solve(mm, p, c, j, step=None, full=False, events=None, *, delay=0, efficiency=1):
     """Route one design. Optionally log switches and 150 mm crossings in minutes."""
     beta = conditions[c][3]
     k, cap = 0.62 * mm / 1000 * sqrt(19.62) * beta, 0.08 * beta
-    rate = pumps[p][1]
+    assert delay >= 0 and 0 < efficiency <= 1
+    rate = pumps[p][1] * efficiency
+    pending = inf
     t = h = peak = first = above = runtime = 0.0
     on = False
     curve = [(0.0, 0.0)]
     depths = {}
     for end, q in inflow(c, j):
         while t < end:
+            boundary = min(end, pending)
             r = q - rate * on
             f = r - min(k * sqrt(h), cap)
             rising = f > 0
             target = (
-                (0.06 if rate and not on else 0.8) if rising else (0.02 if on else 0.0)
+                (0.06 if rate and not on and pending == inf else 0.8) if rising else (0.02 if on else 0.0)
             )
             if abs(f) < 1e-15:
                 target = h
             if target == h:
-                u, dt = h, end - t
+                u, dt = h, boundary - t
             else:
                 if 0 < r <= cap:
                     eq = (r / k) ** 2
@@ -106,8 +109,8 @@ def solve(mm, p, c, j, step=None, full=False, events=None):
                     return brentq(lambda x: travel(x) - seconds, h, target, xtol=2e-15)
 
                 duration = travel(target)
-                dt = min(end - t, duration)
-                u = target if duration <= end - t else position(dt)
+                dt = min(boundary - t, duration)
+                u = target if duration <= boundary - t else position(dt)
                 if step:
                     for offset in range(step, int(dt), step):
                         curve.append(((t + offset) / 60, position(offset)))
@@ -121,12 +124,17 @@ def solve(mm, p, c, j, step=None, full=False, events=None):
             if min(h, u) >= 0.15 and max(h, u) > 0.15:
                 above += dt
             runtime += on * dt
-            t = end if dt == end - t else t + dt
+            t = boundary if dt == boundary - t else t + dt
             h = u
             assert 0 <= h < 0.8 and dt > 0
             if h > peak:
                 peak, first = h, t / 60
-            if rate and not on and h == 0.06:
+            if rate and not on and pending == inf and h == 0.06:
+                pending = t + delay
+            if t == pending:
+                # A start command persists across rainfall changes.
+                assert h > 0.02
+                pending = inf
                 on = True
                 if events is not None:
                     events.append((t / 60, "start"))
